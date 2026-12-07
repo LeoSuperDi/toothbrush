@@ -1488,6 +1488,102 @@ function ropeWalk(k,a,b,wood,rope,sag=.1){   // planks hung between two points, 
   [-1,1].forEach(o=>{ const pts=[]; for(let i=0;i<=8;i++) pts.push(at(i/8,o,.13)); k.g.add(new T3.Mesh(new T3.TubeGeometry(new T3.CatmullRomCurve3(pts),16,.011,4,false),rope)); }); }
 function canopy(k,x,y,z,r,leaf,n=5,seed=1){ const R=rng(seed); for(let i=0;i<n;i++){ const a=i/n*Math.PI*2+R(), d=i?r*.55:0, s=r*(i?.55+R()*.2:.75);
   k.add(new T3.IcosahedronGeometry(s,1),leaf[i%leaf.length],x+Math.cos(a)*d,y+(i?-.08+R()*.12:.1),z+Math.sin(a)*d,0,R()*3,0,1,.62,1); } }
+// ---- our own ships, walkers and beasts, small enough to park beside any stop (forward = +x) ----
+const fm=(k,c,o={})=>k.mat(c,Object.assign({flatShading:true},o)), glowM=(k,c,i=2)=>k.mat('#000000',{emissive:lin(c),emissiveIntensity:i});
+const CYL=(a,b,h,n=8)=>new T3.CylinderGeometry(a,b,h,n), BOX=(w,h,d)=>new T3.BoxGeometry(w,h,d), CONE=(r,h,n=8)=>new T3.ConeGeometry(r,h,n), SPH=(r,w=10,h=7)=>new T3.SphereGeometry(r,w,h);
+let UPV=null;   // made on first use: the 2D fallback has no three.js
+function rod(g,m,ax,ay,az,bx,by,bz,r,r2=r,n=6){ UPV=UPV||new T3.Vector3(0,1,0); const a=new T3.Vector3(ax,ay,az), b=new T3.Vector3(bx,by,bz), d=b.clone().sub(a), o=new T3.Mesh(CYL(r2,r,d.length(),n),m);
+  o.position.copy(a).add(b).multiplyScalar(.5); o.quaternion.setFromUnitVectors(UPV,d.normalize()); g.add(o); return o; }
+function sub(k,x,y,z,ry=0,s=1){ const g=new T3.Group(); g.position.set(x,y,z); g.rotation.y=ry; g.scale.setScalar(s); k.g.add(g);
+  const a=(geo,mt,px=0,py=0,pz=0,rx=0,r2=0,rz=0,sx=1,sy=1,sz=1)=>{ const o=new T3.Mesh(geo,mt); o.position.set(px,py,pz); o.rotation.set(rx,r2,rz); o.scale.set(sx,sy,sz); g.add(o); return o; }; a.g=g; return a; }
+const GLASS=k=>fm(k,'#2a4a5e',{roughness:.12,metalness:.3});
+const VEH={
+  fighter(k,x,y,z,ry=0,s=1,ac='#d0702a'){ const a=sub(k,x,y,z,ry,s), wh=fm(k,'#dcdcd6'), or=fm(k,ac), en=glowM(k,'#7ad0ff');   // swept-wing fighter, twin wingtip engines
+    a(BOX(.52,.07,.12),wh); a(CONE(.06,.24,4),wh,.38,0,0,0,0,-Math.PI/2,.8,1,1); a(SPH(.05,8,5),GLASS(k),.13,.045,0,0,0,0,1.7,.8,1);
+    [1,-1].forEach(sz=>{ a(BOX(.24,.016,.32),wh,-.1,0,sz*.19,0,sz*-.5,0); a(BOX(.07,.018,.3),or,-.06,.003,sz*.19,0,sz*-.5,0);
+      a(CYL(.036,.036,.32,6),wh,-.2,0,sz*.36,0,0,Math.PI/2); a(CYL(.026,.026,.012,6),en,-.365,0,sz*.36,0,0,Math.PI/2); a(BOX(.11,.09,.012),or,-.27,.055,sz*.36); }); },
+  dart(k,x,y,z,ry=0,s=1){ const a=sub(k,x,y,z,ry,s), g1=fm(k,'#5e626a'), g2=fm(k,'#2e3138');         // the enemy's arrowhead interceptor, wings bent down
+    a(CONE(.09,.6,4),g1,.05,0,0,0,0,-Math.PI/2,.5,1,1); a(BOX(.12,.04,.05),fm(k,'#9ac8e0',{roughness:.1}),.1,.035,0);
+    [1,-1].forEach(sz=>a(BOX(.3,.014,.24),g2,-.12,-.05,sz*.15,sz*.55,sz*-.5,0)); a(BOX(.18,.13,.014),g2,-.18,.07,0); a(BOX(.014,.04,.07),glowM(k,'#ff5a3a'),-.25,0,0); },
+  crab(k,x,z,ry=0,s=1){ const a=sub(k,x,0,z,ry,s), g1=fm(k,'#8a8e96'), g2=fm(k,'#5a5e66'), dk=fm(k,'#2a2e36');   // six-legged siege walker with a twin-gun turret
+    a(CYL(.34,.4,.16,6),g1,0,.62,0); a(CYL(.3,.34,.06,6),g2,0,.73,0); a(SPH(.16,8,6),g1,.04,.8,0,0,0,0,1,.7,1); a(BOX(.02,.03,.16),glowM(k,'#ff5a3a'),.4,.62,0);
+    [-.05,.05].forEach(zz=>a(CYL(.018,.018,.42,5),dk,.3,.82,zz,0,0,Math.PI/2));
+    for(let i=0;i<6;i++){ const r=i/6*Math.PI*2+Math.PI/6, c=Math.cos(r), n=Math.sin(r); rod(a.g,g2,c*.32,.6,n*.32,c*.62,.88,n*.62,.035); rod(a.g,g1,c*.62,.88,n*.62,c*.82,.03,n*.82,.022,.034); a(CYL(.05,.06,.04,6),dk,c*.82,.02,n*.82); } },
+  strider(k,x,z,ry=0,s=1){ const a=sub(k,x,0,z,ry,s), g1=fm(k,'#8a8e96'), g2=fm(k,'#5a5e66');       // three-legged scout with a sensor eye
+    a(SPH(.13,10,7),g1,0,.72,0,0,0,0,1.2,.8,1); a(CYL(.15,.15,.03,10),g2,0,.72,0); a(SPH(.035,6,4),glowM(k,'#ff5a3a'),.15,.73,0); [-.07,.07].forEach(zz=>a(CYL(.012,.012,.2,4),g2,.16,.66,zz,0,0,Math.PI/2));
+    for(let i=0;i<3;i++){ const r=i/3*Math.PI*2+Math.PI/3, c=Math.cos(r), n=Math.sin(r); rod(a.g,g2,c*.08,.68,n*.08,c*.3,.82,n*.3,.018); rod(a.g,g2,c*.3,.82,n*.3,c*.4,.02,n*.4,.016); a(CYL(.04,.04,.02,6),g1,c*.4,.01,n*.4); } },
+  shuttle(k,x,y,z,ry=0,s=1,c='#e2e2de',o={}){ const a=sub(k,x,y,z,ry,s), wh=fm(k,c,o), gr=fm(k,'#9a9ca2');       // gull-wing shuttle
+    a(BOX(.5,.14,.2),wh,0,.16,0); a(CONE(.1,.18,4),wh,.34,.16,0,0,0,-Math.PI/2,.8,1,1); a(BOX(.06,.05,.16),GLASS(k),.24,.2,0); a(BOX(.12,.16,.02),wh,-.2,.3,0);
+    [1,-1].forEach(sz=>{ a(BOX(.34,.02,.36),wh,-.04,.3,sz*.25,sz*-.45,0,0); a(BOX(.08,.022,.36),gr,-.16,.302,sz*.25,sz*-.45,0,0); a(CYL(.012,.012,.1,4),gr,0,.05,sz*.07); });
+    a(BOX(.02,.08,.14),glowM(k,'#7ad0ff'),-.26,.16,0); },
+  hauler(k,x,y,z,ry=0,s=1,ac='#7a5a3a'){ const a=sub(k,x,y,z,ry,s), hl=fm(k,'#c8c2b0'), am=fm(k,ac), dk=fm(k,'#2a2e36');   // troop carrier on four ducted fans
+    a(CYL(.11,.11,.5,8),hl,0,0,0,0,0,Math.PI/2); a(SPH(.11,8,6),hl,.25,0,0,0,0,0,1.2,1,1); a(SPH(.11,8,6),hl,-.25,0,0,0,0,0,.6,1,1); a(BOX(.08,.05,.18),GLASS(k),.33,.04,0); a(BOX(.18,.12,.01),dk,0,-.01,.11);
+    a(BOX(.06,.02,.66),am,0,.07,0); [1,-1].forEach(sz=>[.17,-.17].forEach(px=>{ a(new T3.TorusGeometry(.075,.018,5,10),am,px,.07,sz*.34,Math.PI/2); a(CYL(.065,.065,.01,10),dk,px,.07,sz*.34); a(BOX(.34,.02,.03),am,0,.07,sz*.34); })); },
+  bike(k,x,y,z,ry=0,s=1,ac='#b8402e'){ const a=sub(k,x,y,z,ry,s), dk=fm(k,'#3a3c40'), gr=fm(k,'#8a8c90');   // hoverbike
+    a(CYL(.04,.05,.32,6),gr,0,0,0,0,0,Math.PI/2); a(SPH(.05,6,5),fm(k,ac),.16,.01,0,0,0,0,1.4,.8,.9); a(BOX(.1,.03,.05),dk,-.03,.045,0); a(BOX(.05,.07,.012),fm(k,ac),-.15,.045,0); a(CYL(.03,.03,.01,6),glowM(k,'#7ad0ff'),-.165,0,0,0,0,Math.PI/2); },
+  cruiser(k,x,y,z,ry=0,s=1){ const a=sub(k,x,y,z,ry,s), g1=fm(k,'#a8aab0'), g2=fm(k,'#7a7c82'), dk=fm(k,'#3a3c42');   // hammerhead capital ship ringed with hull bands
+    a(CYL(.09,.12,.9,8),g1,0,0,0,0,0,Math.PI/2); a(BOX(.22,.2,.36),g2,.52,0,0); a(BOX(.1,.05,.44),dk,.6,0,0); [-.25,0,.25].forEach(px=>a(new T3.TorusGeometry(.13,.025,4,10),g2,px,0,0,0,Math.PI/2,0));
+    a(BOX(.12,.16,.06),g2,-.15,.16,0); a(BOX(.06,.04,.14),dk,-.13,.25,0); [-.09,.09].forEach(zz=>a(CYL(.05,.05,.04,8),glowM(k,'#7ad0ff'),-.47,0,zz,0,0,Math.PI/2)); },
+  racer(k,x,y,z,ry=0,s=1,c='#c8582a'){ const a=sub(k,x,y,z,ry,s), en=fm(k,c), dk=fm(k,'#3a3c40');         // single-engine racer on outriggers
+    a(CYL(.07,.09,.42,8),en,0,0,0,0,0,Math.PI/2); a(CYL(.06,.06,.02,8),glowM(k,'#7ad0ff'),-.22,0,0,0,0,Math.PI/2); a(CONE(.07,.14,8),en,.28,0,0,0,0,-Math.PI/2); a(SPH(.05,8,5),GLASS(k),.04,.08,0,0,0,0,1.4,.7,1);
+    [1,-1].forEach(sz=>{ a(BOX(.2,.012,.12),dk,-.02,-.02,sz*.12); a(CYL(.025,.03,.2,6),en,-.02,-.03,sz*.2,0,0,Math.PI/2); }); },
+  skimmer(k,x,y,z,ry=0,s=1){ const a=sub(k,x,y,z,ry,s), wh=fm(k,'#dcdcd6'), or=fm(k,'#d0702a');          // snow skimmer on twin skis
+    a(CYL(.06,.08,.36,6),wh,0,0,0,0,0,Math.PI/2); a(CONE(.06,.14,6),wh,.25,0,0,0,0,-Math.PI/2); a(SPH(.05,8,5),GLASS(k),.08,.05,0,0,0,0,1.5,.7,1);
+    [1,-1].forEach(sz=>{ a(BOX(.32,.012,.07),wh,-.02,-.06,sz*.1); a(BOX(.12,.08,.01),or,-.14,.03,sz*.07); rod(a.g,wh,0,-.02,sz*.04,0,-.06,sz*.1,.008); }); a(CYL(.035,.035,.01,6),glowM(k,'#7ad0ff'),-.185,0,0,0,0,Math.PI/2); },
+  beast(k,x,z,ry=0,s=1,fur='#a89a84'){ const a=sub(k,x,0,z,ry,s), f=fm(k,fur), dk=fm(k,'#4a3a2e'), hn=fm(k,'#e8e0cc');   // shaggy horned riding beast
+    a(SPH(.16,8,6),f,0,.32,0,0,0,0,1.5,.85,.95); a(CYL(.2,.25,.14,8),f,0,.22,0,0,0,0,1.15,1,.8); a(SPH(.075,8,6),f,.26,.3,0,0,0,0,1.2,.9,.9); a(BOX(.06,.05,.06),dk,.33,.27,0);
+    [1,-1].forEach(sz=>a(new T3.TorusGeometry(.045,.013,4,8,Math.PI*1.3),hn,.25,.37,sz*.06,0,0,-.4)); [[.14,.08],[.14,-.08],[-.14,.08],[-.14,-.08]].forEach(([lx,lz])=>a(CYL(.03,.026,.16,5),dk,lx,.08,lz));
+    a(BOX(.1,.03,.16),fm(k,'#6a3a2e'),-.02,.44,0); },
+  yacht(k,x,y,z,ry=0,s=1){ const a=sub(k,x,y,z,ry,s), hl=fm(k,'#b89a6a'), dk=fm(k,'#6a5030'), sl=fm(k,'#e8dcc0',{side:T3.DoubleSide});   // hovering sand yacht with a lateen sail
+    a(BOX(1.1,.12,.3),hl); a(CONE(.15,.28,4),hl,.69,0,0,0,0,-Math.PI/2,.8,1,1); a(BOX(.8,.06,.24),dk,-.05,.08,0); a(BOX(.22,.12,.2),hl,-.38,.16,0);
+    a(CYL(.012,.012,.7,4),dk,.12,.43,0); const sh=new T3.Shape(); sh.moveTo(-.3,-.05); sh.lineTo(.42,.02); sh.lineTo(-.18,.6); sh.closePath(); a(new T3.ShapeGeometry(sh),sl,.06,.14,.01);
+    [1,-1].forEach(sz=>a(BOX(.7,.03,.04),dk,0,-.05,sz*.24)); },
+  ship(k,x,y,z,ry=0,s=1){ const sh=shipModel(); sh.traverse(n=>{ if(n.isSprite) n.visible=false; }); sh.scale.setScalar(s); sh.position.set(x,y,z); sh.rotation.y=ry; k.g.add(sh); }   // the player's own ship
+};
+const lastG=k=>k.g.children[k.g.children.length-1];
+const mistAt=(k,x,y,z,w)=>glowAt(k,'#e8eee4',w*.9,.32,x,y,z,false), lavaM=k=>k.mat('#7a1404',{emissive:lin('#ff4a0a'),emissiveIntensity:.95,roughness:.6});
+function gnarl(k,x,z,h,r,bark,seed=1,moss){ const R=rng(seed), pts=[]; for(let i=0;i<=5;i++){ const t=i/5; pts.push(new T3.Vector3(x+Math.sin(t*4+seed)*.09,t*h,z+Math.cos(t*3+seed)*.07)); }   // twisted swamp tree, flared roots, hanging moss
+  k.g.add(new T3.Mesh(new T3.TubeGeometry(new T3.CatmullRomCurve3(pts),12,r,6,false),bark)); const tp=pts[5];
+  for(let i=0;i<5;i++){ const a=i/5*Math.PI*2+R(); rod(k.g,bark,x+Math.cos(a)*r*.5,h*.2,z+Math.sin(a)*r*.5,x+Math.cos(a)*r*2.8,0,z+Math.sin(a)*r*2.8,r*.4,r*.15,5); }
+  for(let i=0;i<4;i++){ const a=i/4*Math.PI*2+R()*1.5, L=h*(.3+R()*.2), by=h*(.72+R()*.2), ex=tp.x+Math.cos(a)*L, ez=tp.z+Math.sin(a)*L, ey=by+L*.35;
+    rod(k.g,bark,tp.x,by,tp.z,ex,ey,ez,r*.5,r*.18,5); if(moss) for(let j=1;j<4;j++){ const f=j/4; k.add(BOX(.014,.12+R()*.14,.014),moss,tp.x+(ex-tp.x)*f,by+(ey-by)*f-.1,tp.z+(ez-tp.z)*f); } }
+  return tp; }
+function sea(k,r,c='#34505e',foam='#dfe8ee',n=14,seed=3){ const R=rng(seed); k.add(new T3.CircleGeometry(r,28),fm(k,c,{roughness:.15,metalness:.1}),0,.012,0,-Math.PI/2);
+  for(let i=0;i<n;i++){ const a=R()*Math.PI*2, d=R()*r*.9; k.add(BOX(.18+R()*.25,.012,.025),fm(k,foam),Math.cos(a)*d,.02,Math.sin(a)*d,0,R()*.6-.3,0); } }
+function rain(k,n=40,seed=9){ const R=rng(seed), m=fm(k,'#cfe0ea',{transparent:true,opacity:.35,depthWrite:false}); for(let i=0;i<n;i++) k.add(BOX(.006,.28,.006),m,(R()-.5)*2.2,.3+R()*1.2,(R()-.5)*2,.18,0,.12); }
+function smoke(k,x,y,z,n=4,c='#9a9a9a'){ const m=fm(k,c,{transparent:true,opacity:.45,depthWrite:false}); for(let i=0;i<n;i++) k.add(new T3.IcosahedronGeometry(.06+i*.025,0),m,x+i*.04,y+i*.1,z-i*.02); }
+VEH.wolf=(k,x,z,ry=0,s=1,fur='#e8e6e0',howl=false)=>{ const a=sub(k,x,0,z,ry,s), f=fm(k,fur), dk=fm(k,'#3a3a44');   // big prairie wolf
+  a(SPH(.1,8,6),f,0,.2,0,0,0,0,1.6,.75,.75); const hy=howl?.36:.26, hx=howl?.17:.2; a(SPH(.06,8,6),f,hx,hy,0); a(CONE(.03,.08,5),f,hx+.07,hy+(howl?.04:-.01),0,0,0,howl?-.6:-1.4);
+  [1,-1].forEach(sz=>a(CONE(.022,.06,4),f,hx-.01,hy+.06,sz*.03)); [[.1,.04],[.1,-.04],[-.1,.04],[-.1,-.04]].forEach(([lx,lz])=>a(CYL(.016,.014,.16,5),f,lx,.08,lz)); a(CONE(.03,.18,5),f,-.2,.22,0,0,0,1.9); a(SPH(.012,4,3),dk,hx+.04,hy+.015,.04); };
+VEH.brute=(k,x,z,ry=0,s=1,hide='#7a5a48')=>{ const a=sub(k,x,0,z,ry,s), h=fm(k,hide), hn=fm(k,'#e8e0cc'), dk=fm(k,'#2a2220');   // armoured arena brute with a three-horn crest
+  a(SPH(.2,9,7),h,0,.3,0,0,0,0,1.4,.9,1); a(SPH(.12,8,6),h,.28,.28,0,0,0,0,1.1,.9,1); a(BOX(.2,.05,.3),fm(k,'#5a4234'),.0,.46,0,0,0,.1); a(CONE(.035,.18,5),hn,.42,.32,0,0,0,-1.2);
+  [1,-1].forEach(sz=>{ a(CONE(.03,.14,5),hn,.32,.4,sz*.07,sz*.5,0,-.6); a(SPH(.015,4,3),dk,.36,.32,sz*.07); }); [[.14,.11],[.14,-.11],[-.14,.11],[-.14,-.11]].forEach(([lx,lz])=>a(CYL(.05,.055,.2,6),h,lx,.1,lz)); a(CONE(.04,.16,5),h,-.3,.28,0,0,0,1.8); };
+VEH.car=(k,x,y,z,ry=0,s=1,c='#c8582a')=>{ const a=sub(k,x,y,z,ry,s); a(BOX(.22,.05,.1),fm(k,c)); a(SPH(.05,8,5),GLASS(k),.02,.03,0,0,0,0,1.6,.7,1.2); a(BOX(.012,.03,.08),glowM(k,'#ff5a3a'),-.11,0,0); a(BOX(.012,.025,.08),glowM(k,'#ffe8b0'),.11,0,0); };   // city air-car
+function towersAt(k,list,cs=['#9a968c','#7a766e','#b4b0a8']){ list.forEach(([x,z,w,h],i)=>{ const m=fm(k,cs[i%cs.length]); k.add(BOX(w,h,w),m,x,h/2,z); k.add(BOX(w*.9,h*.9,.005),fm(k,'#000000',{emissive:lin(i%2?'#ffd27a':'#bfe0ff'),emissiveIntensity:.35}),x,h*.5,z+w/2+.003);
+  k.add(BOX(w*1.04,.03,w*1.04),fm(k,'#5a5852'),x,h,z); if(i%3==0) k.add(CYL(.006,.006,.25,3),fm(k,'#5a5852'),x,h+.12,z); }); }
+VEH.skiff=(k,x,y,z,ry=0,s=1,c='#d8763a')=>{ const a=sub(k,x,y,z,ry,s), b=fm(k,c);   // little sky skiff with a ring fin
+  a(SPH(.08,10,7),b,0,0,0,0,0,0,1.6,.8,1); a(SPH(.045,8,5),GLASS(k),.06,.04,0,0,0,0,1.4,.8,1.1); a(new T3.TorusGeometry(.07,.014,5,12),b,-.12,.03,0,0,Math.PI/2,0); [1,-1].forEach(sz=>a(BOX(.08,.01,.1),b,-.02,0,sz*.1,0,sz*.4,0)); a(CYL(.03,.03,.01,6),glowM(k,'#7ad0ff'),-.13,0,0,0,0,Math.PI/2); };
+VEH.lizard=(k,x,z,ry=0,s=1,hide='#6a8a5a')=>{ const a=sub(k,x,0,z,ry,s), h=fm(k,hide), fr=fm(k,'#c8803a');   // big frilled riding lizard
+  a(SPH(.13,8,6),h,0,.22,0,0,0,0,1.8,.8,.9); a(SPH(.06,8,5),h,.3,.3,0,0,0,0,1.5,.8,.9); a(new T3.CircleGeometry(.08,8),fm(k,'#c8803a',{side:T3.DoubleSide}),.25,.33,0,0,Math.PI/2,0);
+  rod(a.g,h,.18,.25,0,.28,.3,0,.04); rod(a.g,h,-.22,.22,0,-.55,.08,0,.05,.01,5); [[.12,.09],[.12,-.09],[-.12,.09],[-.12,-.09]].forEach(([lx,lz])=>{ rod(a.g,h,lx,.2,lz*.7,lx+.02,.0,lz*1.4,.025,.02,5); }); a(BOX(.14,.03,.16),fm(k,'#7a3a2a'),.0,.32,0); };
+VEH.canoe=(k,x,y,z,ry=0,s=1)=>{ const a=sub(k,x,y,z,ry,s), w=fm(k,'#7a5232'), dk=fm(k,'#4a2e1a'), sl=fm(k,'#d8c49a',{side:T3.DoubleSide});   // twin-hull wooden war boat with a fan sail
+  [1,-1].forEach(sz=>{ a(CYL(.05,.04,.7,6),w,0,0,sz*.14,0,0,Math.PI/2,1,1,.7); a(CONE(.045,.14,6),w,.42,0,sz*.14,0,0,-Math.PI/2); }); a(BOX(.5,.02,.34),dk,0,.05,0);
+  a(CYL(.01,.01,.5,4),dk,0,.3,0); const sh=new T3.Shape(); sh.moveTo(0,0); sh.absarc(0,0,.32,.35,Math.PI-.35,false); sh.lineTo(0,0); a(new T3.ShapeGeometry(sh),sl,0,.18,0,0,Math.PI/2,0); };
+function clouds(k,list,c='#fbf0e4'){ const m=fm(k,c); list.forEach(([x,y,z,r],i)=>{ k.add(new T3.IcosahedronGeometry(r,1),m,x,y,z,0,i,0,1.4,.6,1.1); k.add(new T3.IcosahedronGeometry(r*.7,1),m,x+r*.8,y+.03,z+.05,0,i,0,1.3,.6,1); }); }
+function bigTrunk(k,x,z,r,h,bark,b2){ k.add(CYL(r*.85,r*1.2,h,10),bark,x,h/2,z); for(let i=0;i<6;i++){ const a=i/6*Math.PI*2+.3; rod(k.g,i%2?b2:bark,x+Math.cos(a)*r*.7,h*.22,z+Math.sin(a)*r*.7,x+Math.cos(a)*r*2.2,0,z+Math.sin(a)*r*2.2,r*.4,r*.18,5); } }
+function palm(k,x,z,h,lean=0,seed=1){ const tr=fm(k,'#8a6a44'), fr=[fm(k,'#4a8a3a'),fm(k,'#3a7a30')], pts=[];   // leaning palm
+  for(let i=0;i<=4;i++){ const t=i/4; pts.push(new T3.Vector3(x+Math.sin(lean)*t*t*h*.35,t*h,z+Math.cos(lean)*t*t*h*.35)); }
+  k.g.add(new T3.Mesh(new T3.TubeGeometry(new T3.CatmullRomCurve3(pts),8,.025,5,false),tr)); const tp=pts[4];
+  for(let i=0;i<7;i++){ const a=i/7*Math.PI*2+seed; k.add(BOX(.32,.008,.07),fr[i%2],tp.x+Math.cos(a)*.14,tp.y-.04,tp.z+Math.sin(a)*.14,0,-a,-.45); } }
+function shroom(k,x,z,h,r,cap,stem,gill){ k.add(CYL(r*.2,r*.3,h,8),stem,x,h/2,z); const c=k.add(k.hemi(r,12),cap,x,h,z); c.scale.y=.5;   // giant mushroom with a glowing rim
+  k.add(new T3.CircleGeometry(r*.98,12),gill,x,h+.002,z,Math.PI/2); k.add(new T3.TorusGeometry(r*.98,.012,4,16),gill,x,h+.01,z,Math.PI/2); for(let i=0;i<3;i++) k.add(SPH(r*.1,5,4),fm(k,'#f4eaf0'),x+Math.cos(i*2.1)*r*.5,h+r*.38,z+Math.sin(i*2.1)*r*.5); }
+function shore(k,r,water='#2ab0c0',sand='#eee6cc'){ k.add(new T3.CircleGeometry(r,26),fm(k,water,{roughness:.1}),0,.008,0,-Math.PI/2); k.add(new T3.RingGeometry(r*.92,r,26),fm(k,'#7ad8e0',{roughness:.1}),0,.009,0,-Math.PI/2); }
+VEH.fox=(k,x,z,ry=0,s=1)=>{ const a=sub(k,x,0,z,ry,s), f=fm(k,'#f0eef0'), cr=fm(k,'#e0473a',{emissive:lin('#c02a1a'),emissiveIntensity:.5,roughness:.2});   // salt fox with a mane of red crystal spikes
+  a(SPH(.07,7,5),f,0,.12,0,0,0,0,1.6,.8,.8); a(SPH(.045,7,5),f,.12,.16,0); a(CONE(.02,.06,4),f,.17,.15,0,0,0,-1.4); [1,-1].forEach(sz=>a(CONE(.016,.05,4),f,.11,.21,sz*.025));
+  [[.08,.03],[.08,-.03],[-.07,.03],[-.07,-.03]].forEach(([lx,lz])=>a(CYL(.01,.009,.1,4),f,lx,.05,lz)); for(let i=0;i<6;i++) a(new T3.OctahedronGeometry(.02,0),cr,.06-i*.03,.2-(i%2)*.02,(i%2-.5)*.03,0,i,0,1,2.2,1); a(CONE(.025,.14,5),cr,-.14,.14,0,0,0,1.9); };
+function salt(k,r){ k.add(new T3.CircleGeometry(r,24),fm(k,'#f6f4f0'),0,.004,0,-Math.PI/2); }
+function scar(k,x,z,len,a,w=.05){ k.add(BOX(len,.006,w),fm(k,'#a8342a'),x,.008,z,0,a,0); }
+function hull(k,r){ k.add(new T3.CircleGeometry(r,24),fm(k,'#7c7e86',{metalness:.3,roughness:.5}),0,.004,0,-Math.PI/2); for(let i=0;i<8;i++){ k.add(BOX(r*2*Math.cos(Math.asin(Math.min(.95,(-.85+i*.24)))),.004,.006),fm(k,'#5a5c64'),0,.008,(-.85+i*.24)*r); } }
 const LMW={
   // ---- the lake planet with the copper domes ----
   'lumera:palace'(M){ const k=kit(M), {add,B,C,hemi}=k, stone=k.mat('#ecdcbc'), trim=k.mat('#c4aa76'), cu=k.mat('#5aa088',{metalness:.35,roughness:.38}), col=k.mat('#f6eedc'), hedge=k.mat('#3f7a3a',{flatShading:true});
@@ -1628,6 +1724,559 @@ const LMW={
     for(let i=0;i<4;i++) put(B(.03,.07,.13),k.lit,.79,.6,(i-1.5)*.17,0,0,.6);
     [-.6,-.2,.2].forEach(x=>put(B(.16,.5,.01),rust2,x,.45,.395)); put(B(.4,.03,.3),rust2,1.12,.05,0,0,0,-.5);
     glowAt(k,'#6a5a48',1.8,.25,0,.05,.2,false); return k.g; },
+  // ===== Tatuun =====
+  'duneholm:dome'(M){ const k=kit(M), {add}=k, sand=fm(k,M.l), mid=fm(k,M.m), dk=fm(k,M.d), pit=fm(k,'#9a7448');      // the moisture farm: a sunken courtyard, an entrance dome and dew towers
+    add(new T3.CylinderGeometry(.7,.76,.16,20,1,true),sand,-.2,.08,-.1); add(new T3.RingGeometry(.55,.7,20),sand,-.2,.16,-.1,-Math.PI/2); add(new T3.CylinderGeometry(.55,.55,.16,20,1,true),fm(k,'#7a5634',{side:T3.BackSide}),-.2,.08,-.1);
+    add(new T3.CircleGeometry(.55,20),pit,-.2,.004,-.1,-Math.PI/2); add(CYL(.12,.12,.02,8),mid,-.2,.01,-.1);
+    for(let i=0;i<6;i++){ const r=i/6*Math.PI*2+.3; add(BOX(.1,.1,.012),k.dark,-.2+Math.cos(r)*.54,.05,-.1+Math.sin(r)*.54,0,-r-Math.PI/2,0); }
+    const d=add(k.hemi(.3,10),sand,.72,0,.35); d.scale.y=.75; add(BOX(.18,.2,.16),sand,.66,.1,.58); add(BOX(.12,.15,.01),k.dark,.66,.08,.661); add(CYL(.31,.31,.04,10),mid,.72,.02,.35);
+    [[.85,-.55],[-.95,.55],[.2,.75]].forEach(([x,z])=>{ add(CYL(.022,.034,.56,6),k.metal,x,.28,z); add(CONE(.09,.1,6),k.metal,x,.6,z,Math.PI); for(let i=0;i<3;i++) add(BOX(.012,.18,.08),dk,x,.3,z,0,i*Math.PI/3,0); });
+    VEH.bike(k,.2,.1,.35,.4,.9); return k.g; },
+  'duneholm:cantina'(M){ const k=kit(M), {add,hemi}=k, sand=fm(k,M.l), mid=fm(k,M.m), dk=fm(k,M.d);  // the spaceport cantina: a great low dome, a deep entry arch, side domes and the tower
+    const d=add(hemi(.62,12),sand,-.15,0,-.15); d.scale.y=.5; add(CYL(.63,.64,.06,12),mid,-.15,.03,-.15); add(new T3.TorusGeometry(.5,.02,4,12),mid,-.15,.17,-.15,Math.PI/2);
+    add(BOX(.32,.28,.3),sand,-.1,.14,.45); add(k.half(.16,.3,8),sand,-.1,.28,.45); add(BOX(.18,.2,.01),k.dark,-.1,.1,.601); [-.27,.07].forEach(x=>add(BOX(.04,.3,.32),mid,x,.15,.45));
+    [[.6,.15,.3],[-.78,.25,.28]].forEach(([x,z,r])=>{ const e=add(hemi(r,10),sand,x,0,z); e.scale.y=.7; add(BOX(.1,.12,.01),k.dark,x,.06,z+r-.01); });
+    add(CYL(.13,.16,.8,10),sand,.62,.4,-.55); const t=add(hemi(.14,10),mid,.62,.8,-.55); t.scale.y=.6; add(new T3.TorusGeometry(.15,.02,4,10),mid,.62,.6,-.55,Math.PI/2); for(let i=0;i<3;i++) add(BOX(.03,.12,.01),k.dark,.62+(i-1)*.06,.5,-.405);
+    add(CYL(.25,.27,.05,12),dk,-.9,.025,-.5); VEH.bike(k,.5,.14,.62,-.4,1); VEH.bike(k,.32,.14,.78,-.2,1,'#3a6ab0'); return k.g; },
+  'duneholm:pit'(M){ const k=kit(M), {add}=k, sand=fm(k,M.l), bone=fm(k,'#e8dcc0');   // the great sand pit: a buried beast's jaws, and the sand yacht waiting with its plank
+    add(new T3.TorusGeometry(.66,.2,8,24),sand,0,.05,.15,Math.PI/2,0,0,1,1,.45); add(new T3.CircleGeometry(.56,20),new T3.MeshBasicMaterial({map:radialTex([[0,'#120604'],[.55,'#3a2414'],[1,'#7a5634']])}),0,.06,.15,-Math.PI/2);
+    [1,-1].forEach(sd=>{ const pts=[[.08,0],[.22,.22],[.26,.42],[.14,.56]].map(([r,y])=>new T3.Vector3(sd*r,.05+y,.15)); k.g.add(new T3.Mesh(new T3.TubeGeometry(new T3.CatmullRomCurve3(pts),12,.045,6,false),bone));
+      add(CONE(.045,.12,6),bone,sd*.11,.63,.15,0,0,sd*2.2); for(let i=0;i<3;i++) add(CONE(.02,.07,4),bone,sd*(.2-i*.01),.2+i*.11,.15,0,0,sd*1.4); });
+    for(let i=0;i<12;i++){ const r=i/12*Math.PI*2; add(CONE(.03,.13,4),bone,Math.cos(r)*.42,.1,.15+Math.sin(r)*.42,-Math.sin(r)*1.2,0,Math.cos(r)*1.2); }
+    VEH.yacht(k,-.15,.6,-.82,0,1); add(BOX(.42,.02,.07),fm(k,'#6a5030'),.05,.5,-.45,0,Math.PI/2,0); return k.g; },
+  'duneholm:arena'(M){ const k=kit(M), {add}=k, sand=fm(k,M.l), mid=fm(k,M.m), dk=fm(k,M.d), banner=fm(k,'#b8402e');   // the racing arena: stands, the royal box, the start arch and racers on the grid
+    for(let i=0;i<4;i++) add(BOX(2.1-i*.08,.12,.16),i%2?mid:sand,0,.06+i*.12,-.62-i*.12);
+    add(BOX(.36,.22,.24),dk,0,.58,-.95); add(BOX(.42,.04,.3),sand,0,.71,-.95); add(BOX(.24,.06,.01),k.lit,0,.56,-.83);
+    [-1.05,1.05].forEach(x=>{ add(BOX(.14,.9,.2),sand,x,.45,-.75); add(BOX(.02,.3,.16),banner,x,.7,-.64); });
+    add(BOX(2.2,.012,.42),fm(k,'#d8c49a'),0,.006,.25); for(let i=0;i<8;i++) add(BOX(.12,.014,.05),i%2?k.dark:fm(k,'#f0e8d8'),-.42+i*.12,.012,.05);
+    [-.55,.55].forEach(x=>add(BOX(.06,.5,.06),dk,x,.25,.05)); add(BOX(1.16,.1,.05),banner,0,.5,.05);
+    VEH.racer(k,-.25,.12,.28,0,1.1,'#c8582a'); VEH.racer(k,.35,.12,.45,0,1.1,'#3a6ab0'); VEH.racer(k,.8,.12,.2,0,1,'#d8b83a'); return k.g; },
+  // ===== Hothar =====
+  'glacius:hangar'(M){ const k=kit(M), {add}=k, snow=fm(k,'#f2f6fa'), ice=fm(k,'#c4d6e6'), gr=fm(k,'#7a848e');     // the rebel base: a hangar mouth cut into the ice cliff
+    add(BOX(2.2,.55,.6),snow,0,.275,-.55); for(let i=0;i<7;i++) add(new T3.DodecahedronGeometry(.22+(i%3)*.06,0),i%2?ice:snow,-1+i*.33,.55,-.6+(i%2)*.1,i,i,0,1,.6,1);
+    add(BOX(1.0,.4,.04),gr,0,.2,-.23); add(BOX(.9,.34,.02),k.dark,0,.17,-.21); for(let i=0;i<4;i++) add(BOX(.18,.02,.01),k.lit,-.33+i*.22,.32,-.2);
+    add(BOX(1.1,.008,.5),fm(k,'#dfe8f0'),0,.004,.05); VEH.skimmer(k,-.45,.08,.25,.3,1.1); VEH.skimmer(k,.45,.08,.42,-.2,1.1); VEH.fighter(k,.05,.1,-.02,0,.75); return k.g; },
+  'glacius:cave'(M,w){ const k=kit(M), {add}=k, ic=fm(k,'#d8ecfa',{emissive:lin('#9ad0f0'),emissiveIntensity:.1}), bone=fm(k,'#efe6d0');   // the snow beast's den: icicles over the mouth, bones on the snow, eyes in the dark
+    k.g.add(LM3.cave(M,w)); for(let i=0;i<7;i++) add(CONE(.025,.12+(i%3)*.05,5),ic,-.24+i*.08,.36-(i%3)*.02,.6,Math.PI,0,0);
+    [[.5,.75,.2],[.62,.68,1.3],[-.5,.8,2.1],[-.62,.9,.6]].forEach(([x,z,r])=>add(CYL(.014,.014,.16,4),bone,x,.015,z,0,r,Math.PI/2)); add(SPH(.05,7,5),bone,.56,.04,.86,0,0,0,1.2,.8,1);
+    [-.05,.05].forEach(x=>add(SPH(.018,6,4),glowM(k,'#ffd24a',2.5),x,.16,.6)); return k.g; },
+  'glacius:dish'(M){ const k=kit(M), {add}=k, gr=fm(k,'#a8b2bc'), g2=fm(k,'#7a848e'), snow=fm(k,'#f2f6fa');      // the ion gun ball in its cradle, and the shield dish beside it
+    add(CYL(.5,.6,.2,10),g2,-.25,.1,-.1); add(new T3.SphereGeometry(.45,12,8),gr,-.25,.6,-.1); for(let i=0;i<4;i++) add(new T3.TorusGeometry(.455,.012,4,16),g2,-.25,.6,-.1,0,i*Math.PI/4,0);
+    add(CYL(.07,.09,.4,8),g2,-.12,.95,.12,-.6,0,.2); add(CYL(.09,.09,.04,8),k.dark,-.05,1.12,.24,-.6,0,.2);
+    add(CYL(.04,.06,.5,6),g2,.75,.25,.25); add(new T3.SphereGeometry(.4,14,6,0,Math.PI*2,0,.7),fm(k,'#dfe6ee',{side:T3.DoubleSide}),.75,.95,.25,Math.PI+.5,0,0); add(CYL(.006,.006,.4,4),g2,.75,.75,.35,.5,0,0);
+    add(new T3.SphereGeometry(.7,8,4,0,Math.PI*2,0,Math.PI/2),snow,-.25,0,-.1,0,0,0,1.3,.16,1.1); return k.g; },
+  'glacius:bridge'(M){ const k=kit(M), {add}=k, snow=fm(k,'#f2f6fa'), dk=fm(k,'#4a5866');       // the trench line, with siege walkers coming over the ridge
+    [[-1,.3,.5],[-.45,.55,-.4],[.15,.3,.45],[.7,.55,-.4]].forEach(([x,z,r])=>{ add(BOX(.62,.03,.14),dk,x,.015,z,0,r,0); add(BOX(.64,.08,.04),snow,x,.04,z+.09,0,r,0); });
+    [[-.75,.6],[.45,.68]].forEach(([x,z])=>{ add(CYL(.08,.1,.1,8),fm(k,'#8a949e'),x,.05,z); add(CYL(.012,.012,.2,4),fm(k,'#5a646e'),x+.1,.12,z,0,0,Math.PI/2); });
+    VEH.crab(k,-.4,-.55,.3,.85); VEH.crab(k,.7,-.85,-.2,.65); VEH.skimmer(k,.2,.9,.0,.6,.9); return k.g; },
+  'glacius:tower'(M){ const k=kit(M), {add,hemi}=k, gr=fm(k,'#a8b2bc'), g2=fm(k,'#7a848e'), snow=fm(k,'#f2f6fa');    // the shield power generator
+    add(CYL(.36,.42,.18,12),g2,0,.09,0); add(CYL(.24,.28,1.2,12),gr,0,.78,0); for(let i=0;i<8;i++){ const r=i/8*Math.PI*2; add(BOX(.04,.9,.16),g2,Math.sin(r)*.27,.72,Math.cos(r)*.27,0,r,0); }
+    add(CYL(.3,.24,.1,12),g2,0,1.42,0); const d=add(hemi(.22,12),gr,0,1.47,0); d.scale.y=.6; add(SPH(.05,6,4),k.red,0,1.62,0);
+    add(new T3.SphereGeometry(.7,9,4,0,Math.PI*2,0,Math.PI/2),snow,0,0,0,0,0,0,1,.25,1); [[.6,.3],[-.55,.4]].forEach(([x,z])=>add(BOX(.3,.16,.24),gr,x,.08,z)); return k.g; },
+  'glacius:crystal'(M){ const k=kit(M), {add}=k, ice=fm(k,'#cfe6f6',{emissive:lin('#9ad0f0'),emissiveIntensity:.12,roughness:.2}), snow=fm(k,'#f2f6fa');  // the glacier ridge and a pair of riding beasts
+    for(let i=0;i<9;i++){ const x=-1+i*.25, h=.4+Math.sin(i*1.7)*.2+(i>2&&i<6?.3:0); add(new T3.OctahedronGeometry(.22,0),ice,x,h*.5,-.45+Math.sin(i)*.12,Math.sin(i)*.3,i,Math.cos(i)*.2,.8,h*2.4,.8); }
+    add(new T3.SphereGeometry(1.1,10,4,0,Math.PI*2,0,Math.PI/2),snow,0,0,-.4,0,0,0,1,.18,.5); VEH.beast(k,-.35,.45,.4,1.7,'#d8ccb8'); VEH.beast(k,.45,.6,2.6,1.55,'#d8ccb8'); return k.g; },
+  // ===== Endoral =====
+  'verdance:outpost'(M){ const k=kit(M), {add}=k, earth=fm(k,'#5a4a32'), moss=fm(k,'#4a6a34'), gr=fm(k,'#8a8e94'), g2=fm(k,'#5e6268');    // the back-door bunker in the hillside, a walker on guard
+    add(new T3.SphereGeometry(.9,9,5,0,Math.PI*2,0,Math.PI/2),earth,0,0,-.35,0,0,0,1.2,.5,.9); add(new T3.SphereGeometry(.9,9,5,0,Math.PI*2,0,Math.PI/2),moss,0,.06,-.4,0,0,0,1.1,.45,.8);
+    add(BOX(.9,.42,.2),gr,0,.21,.42); add(BOX(1.0,.06,.3),g2,0,.45,.42); add(BOX(.4,.32,.02),g2,0,.16,.53); add(BOX(.38,.02,.02),k.lit,0,.34,.54); add(BOX(.12,.02,.01),k.red,.3,.25,.53);
+    VEH.strider(k,.85,.35,-.5,1); VEH.bike(k,-.7,.1,.6,.5,1,'#4a6a34'); VEH.bike(k,-.45,.1,.75,.2,1,'#4a6a34'); add(CYL(.012,.016,.9,4),g2,-.4,.75,-.2); return k.g; },
+  'verdance:bridge'(M){ const k=kit(M), {add}=k, bark=fm(k,'#6a3e22'), b2=fm(k,'#4e2c18'), leaf=fm(k,'#2a4e2a');    // the speeder chase: giant trunks and hoverbikes racing between them
+    [[-.9,-.4,.16],[-.2,-.7,.2],[.55,-.35,.18],[1.0,.3,.14],[-.6,.5,.13],[.15,.25,.12]].forEach(([x,z,r],i)=>{ add(CYL(r*.8,r*1.15,1.2,7),i%2?bark:b2,x,.6,z); add(CONE(r*1.6,.2,7),b2,x,.08,z);
+      add(new T3.IcosahedronGeometry(r*2.4,0),leaf,x,1.25,z,0,i,0,1,.5,1); });
+    VEH.bike(k,-.35,.18,.05,-.2,1.3,'#4a6a34'); VEH.bike(k,.1,.22,-.12,-.15,1.3,'#4a6a34'); VEH.bike(k,.55,.16,.55,.3,1.3);
+    [[-.6,.08],[-.15,-.06]].forEach(([x,z])=>add(BOX(.4,.006,.02),fm(k,'#f4f8fb',{transparent:true,opacity:.5}),x,.18,z,0,-.2,0)); add(CYL(.06,.06,.8,6),b2,.2,.05,.7,0,.4,Math.PI/2); return k.g; },
+  'verdance:dish'(M){ const k=kit(M), {add}=k, gr=fm(k,'#9a9ca2'), g2=fm(k,'#6e7076');     // the shield dish on its lattice tower
+    add(BOX(.9,.12,.9),g2,0,.06,-.1); for(let i=0;i<4;i++){ const r=i/4*Math.PI*2+Math.PI/4; rod(k.g,gr,Math.cos(r)*.4,.1,-.1+Math.sin(r)*.4,Math.cos(r)*.12,.95,-.1+Math.sin(r)*.12,.03); }
+    for(let j=0;j<3;j++){ const y=.3+j*.22, rr=.4-(.28*(y-.1)/.85); add(new T3.TorusGeometry(rr*1.41,.012,4,4),g2,0,y,-.1,Math.PI/2,0,Math.PI/4); }
+    add(CYL(.12,.16,.3,8),gr,0,1.0,-.1); add(new T3.SphereGeometry(.85,16,6,0,Math.PI*2,0,.62),fm(k,'#c8cad0',{side:T3.DoubleSide}),0,1.95,-.15,Math.PI-.45,0,0);
+    add(CYL(.012,.02,.8,5),g2,0,1.55,.02,-.45,0,0); add(SPH(.04,6,4),k.red,0,1.92,.18); return k.g; },
+  'verdance:cave'(M){ const k=kit(M), {add}=k, rk=fm(k,'#5a5448'), rk2=fm(k,'#46423a'), fern=fm(k,'#3e7a34'), water=fm(k,'#3a6a7a',{roughness:.1});    // the fern gully: a creek between mossy banks, ferns and a fallen log
+    add(BOX(.36,.012,2.2),water,0,.006,0,0,.25,0); [-1,1].forEach(sd=>{ for(let i=0;i<5;i++) add(new T3.DodecahedronGeometry(.18+(i%2)*.08,0),i%2?rk:rk2,sd*(.35+(i%3)*.08)+(-.5+i*.25)*.25,.1,-.9+i*.42,i,i,0,1,.6,1); });
+    for(let i=0;i<12;i++){ const x=(i%2?1:-1)*(.5+(i*.37)%.5), z=-.9+(i*.31)%1.8; for(let j=0;j<5;j++) add(BOX(.03,.004,.2),fern,x+Math.cos(j*1.25)*.08,.08,z+Math.sin(j*1.25)*.08,0,j*1.25,.5); }
+    add(CYL(.07,.08,1.2,7),fm(k,'#6a4a2e'),0,.16,-.1,0,.25+Math.PI/2,Math.PI/2); return k.g; },
+  'verdance:hangar'(M){ const k=kit(M), {add}=k, gr=fm(k,'#8a8e94'), g2=fm(k,'#5e6268');    // the landing clearing: an octagonal pad and its shuttle
+    add(CYL(.85,.85,.06,8),gr,0,.3,0); add(CYL(.8,.8,.01,8),g2,0,.335,0); for(let i=0;i<4;i++){ const r=i/4*Math.PI*2+.4; add(CYL(.04,.05,.3,5),g2,Math.cos(r)*.6,.15,Math.sin(r)*.6); }
+    add(BOX(.25,.02,.7),g2,.0,.17,.9,-.45,0,0); VEH.shuttle(k,0,.34,-.05,.3,1.5); add(new T3.TorusGeometry(.75,.01,4,8),k.lit,0,.34,0,Math.PI/2); return k.g; },
+  // ===== Dagomar =====
+  'bogmire:dome'(M){ const k=kit(M), {add}=k, mud=fm(k,'#7a6a4a'), mud2=fm(k,'#5e5038'), bark=fm(k,'#4a3e2e'), moss=fm(k,'#6a7a44'), leaf=[fm(k,'#4a5e34'),fm(k,'#3a4e2a')];   // the hermit's hut: a mud dome tucked under a huge gnarled tree
+    gnarl(k,-.45,-.45,1.1,.17,bark,3,moss); canopy(k,-.45,1.25,-.45,.62,leaf,5,4);
+    const h=add(k.hemi(.42,12),mud,.15,0,.05); h.scale.set(1,.78,.9); add(new T3.TorusGeometry(.42,.045,5,14),mud2,.15,.02,.05,Math.PI/2);
+    k.g.add(new T3.Mesh(new T3.TubeGeometry(new T3.CatmullRomCurve3([[-.35,.55,-.35],[-.05,.48,-.05],[.3,.32,.25],[.55,0,.4]].map(q=>new T3.Vector3(...q))),14,.05,6,false),bark));
+    add(new T3.CircleGeometry(.1,10),k.dark,.1,.11,.43); add(new T3.CircleGeometry(.05,8),k.lit,.42,.2,.3,0,.75,0); add(new T3.CircleGeometry(.04,8),k.lit,-.17,.19,.3,0,-.7,0);
+    add(CYL(.04,.05,.2,6),mud2,.3,.36,-.12); smoke(k,.32,.52,-.12,4,'#b8b8a8');
+    add(CYL(.07,.05,.07,8),fm(k,'#2a2a2a'),.68,.1,.45); [0,1,2].forEach(i=>add(CYL(.008,.008,.2,4),bark,.68+Math.cos(i*2.1)*.08,.08,.45+Math.sin(i*2.1)*.08,Math.sin(i*2.1)*.3,0,-Math.cos(i*2.1)*.3)); glowAt(k,'#ff9a3a',.3,.6,.68,.04,.45);
+    [-.75,-.45].forEach(x=>add(CYL(.012,.012,.36,4),bark,x,.18,.45)); add(CYL(.008,.008,.32,4),bark,-.6,.34,.45,0,0,Math.PI/2); for(let i=0;i<4;i++) add(BOX(.04,.12,.01),fm(k,'#8a9a5a'),-.72+i*.08,.27,.45); return k.g; },
+  'bogmire:wreck'(M){ const k=kit(M), {add}=k, bark=fm(k,'#3e3428'), moss=fm(k,'#6a7a44'), vine=fm(k,'#4a6a34'), leaf=[fm(k,'#3e5230'),fm(k,'#4a5e34')];   // the sunken starfighter: tail and a wing above the black water, vines already on it
+    add(new T3.CircleGeometry(.95,24),fm(k,'#2e3424',{roughness:.12}),0,.03,.1,-Math.PI/2); add(new T3.RingGeometry(.92,1.02,24),fm(k,'#5e6a48'),0,.031,.1,-Math.PI/2);
+    VEH.fighter(k,.05,.1,.15,.5,1.9,'#c8a060'); const f=lastG(k); f.rotation.z=-.42; f.rotation.x=.25;
+    for(let i=0;i<5;i++) add(BOX(.012,.16,.012),vine,-.35+i*.08,.3,.0+(i%2)*.05);
+    gnarl(k,-.85,-.55,.95,.12,bark,5,moss); canopy(k,-.85,1.08,-.55,.45,leaf,4,6); gnarl(k,.85,-.45,.8,.1,bark,8,moss); canopy(k,.85,.9,-.45,.38,leaf,4,9);
+    for(let i=0;i<8;i++) add(CYL(.006,.006,.22,3),vine,-.7+i*.2,.12,.8-(i%3)*.06,(i%2-.5)*.3,0,0); [[-.3,.4,.2],[.5,.25,.3],[.2,-.4,.4]].forEach(([x,y,z])=>mistAt(k,x,y,z,.8)); return k.g; },
+  'bogmire:cave'(M){ const k=kit(M), {add}=k, bark=fm(k,'#2a2620'), moss=fm(k,'#4e5a36'), dk=k.dark;   // the dark cave: a hollow under a black, dead giant of a tree
+    const tp=gnarl(k,0,-.35,1.35,.26,bark,11,moss); add(k.hemi(.5,10),bark,0,0,-.2,0,0,0,1.2,.75,1);
+    add(k.hemi(.24,10),dk,0,0,.28,0,0,0,1.1,1,.5); [-1,1].forEach(sd=>k.g.add(new T3.Mesh(new T3.TubeGeometry(new T3.CatmullRomCurve3([[sd*.1,.45,.1],[sd*.32,.35,.3],[sd*.42,.12,.45],[sd*.5,0,.55]].map(q=>new T3.Vector3(...q))),10,.05,5,false),bark)));
+    add(new T3.CircleGeometry(.3,12),fm(k,'#1e2218',{roughness:.1}),.45,.01,.65,-Math.PI/2);
+    k.g.add(new T3.Mesh(new T3.TubeGeometry(new T3.CatmullRomCurve3([[-.6,.02,.5],[-.5,.06,.6],[-.38,.03,.55],[-.3,.08,.65],[-.2,.12,.6]].map(q=>new T3.Vector3(...q))),14,.016,5,false),fm(k,'#6a8a3a')));
+    [[-.2,.25,.55],[.3,.15,.7],[0,.6,.2]].forEach(([x,y,z])=>mistAt(k,x,y,z,.9)); [-.04,.04].forEach(x=>add(SPH(.012,5,4),glowM(k,'#c8ff8a',2),x,.12,.42)); return k.g; },
+  'bogmire:bridge'(M){ const k=kit(M), {add}=k, bark=fm(k,'#4a3e2e'), moss=fm(k,'#6a7a44'), vine=fm(k,'#5a7a3a'), leaf=[fm(k,'#4a5e34'),fm(k,'#3a4e2a')];   // the vine bridge slung between two old trees over black water
+    add(BOX(2.2,.012,.55),fm(k,'#2e3424',{roughness:.12}),0,.012,.15,0,.12,0);
+    const a=gnarl(k,-.8,.0,1.0,.16,bark,2,moss), b=gnarl(k,.8,.15,1.05,.16,bark,7,moss); canopy(k,-.8,1.12,0,.5,leaf,5,3); canopy(k,.8,1.17,.15,.5,leaf,5,8);
+    ropeWalk(k,[-.68,.62,.02],[.68,.62,.15],fm(k,'#7a6040'),vine,.16); for(let i=0;i<10;i++) add(BOX(.01,.2+(i%3)*.08,.01),vine,-.55+i*.12,.42-(i%3)*.04,.09+i*.012);
+    for(let i=0;i<9;i++) add(CYL(.006,.006,.24,3),fm(k,'#7a8a4a'),-1+i*.25,.12,.48-(i%2)*.1); mistAt(k,0,.25,.3,.9); return k.g; },
+  'bogmire:lake'(M){ const k=kit(M), {add}=k, bark=fm(k,'#3e3428'), moss=fm(k,'#6a7a44'), leaf=[fm(k,'#3e5230'),fm(k,'#4a5e34')], hide=fm(k,'#3a4a36');   // the misty lagoon: mangroves standing in still water, and something large just under the surface
+    add(new T3.CircleGeometry(1.0,24),fm(k,'#2a3428',{roughness:.1}),0,.02,0,-Math.PI/2); add(new T3.RingGeometry(.96,1.06,24),fm(k,'#5e6a48'),0,.021,0,-Math.PI/2);
+    [[-.7,-.45,.8,4],[.65,-.6,.95,6],[-.15,-.75,.7,12],[.8,.35,.6,15]].forEach(([x,z,h,sd])=>{ gnarl(k,x,z,h,.09,bark,sd,moss); canopy(k,x,h+.1,z,.36,leaf,4,sd); });
+    [0,1,2].forEach(i=>add(CONE(.05,.12-i*.02,4),hide,-.1+i*.13,.06,.2+i*.02,0,0,-.3)); [-.25,-.21].forEach(x=>add(SPH(.022,6,4),hide,x,.04,.25)); [-.25,-.21].forEach(x=>add(SPH(.01,4,3),glowM(k,'#ffe27a',2),x+.005,.06,.27));
+    for(let i=0;i<7;i++) add(CYL(.05,.05,.008,8),fm(k,'#5e8a3e'),-.6+i*.2,.026,.55-(i%3)*.18);
+    [[-.2,.2,.1],[.3,.35,-.2],[0,.55,.3],[-.5,.4,.45]].forEach(([x,y,z])=>mistAt(k,x,y,z,1.0)); return k.g; },
+  'bogmire:tree'(M){ const k=kit(M), {add}=k, bark=fm(k,'#4a3e2e'), moss=fm(k,'#6a7a44'), stone=fm(k,'#8a8a7a'), leaf=[fm(k,'#4a5e34'),fm(k,'#3a4e2a')];   // the training path: logs to vault, a climbing vine, and stones held floating in the air
+    const pts=[[-1,0,.6],[-.4,0,.35],[.1,0,.55],[.6,0,.2],[1,0,-.1]].map(q=>new T3.Vector3(...q)), cv=new T3.CatmullRomCurve3(pts);
+    for(let i=0;i<14;i++){ const t=i/13, q=cv.getPoint(t), tg=cv.getTangent(t); add(BOX(.18,.012,.26),fm(k,'#7a6648'),q.x,.006,q.z,0,-Math.atan2(tg.z,tg.x),0); }
+    [[-.55,.42],[.35,.42]].forEach(([x,z])=>add(CYL(.05,.05,.5,7),bark,x,.08,z,0,.8,Math.PI/2));
+    const tp=gnarl(k,.05,-.35,1.2,.15,bark,21,moss); canopy(k,.05,1.32,-.35,.55,leaf,5,22); add(CYL(.008,.008,.9,4),fm(k,'#5a7a3a'),.32,.6,-.2);
+    [[-.55,.18,.08,.0],[-.5,.36,.06,.6],[-.58,.52,.05,1.2]].forEach(([x,y,r,a])=>add(new T3.DodecahedronGeometry(r,0),stone,x,y,-.1,a,a,0)); glowAt(k,'#bfe8ff',.45,.35,-.55,.35,-.1);
+    gnarl(k,-.85,-.55,.75,.09,bark,24,moss); canopy(k,-.85,.85,-.55,.35,leaf,4,25); gnarl(k,.85,.55,.7,.08,bark,26,moss); canopy(k,.85,.8,.55,.32,leaf,4,27); return k.g; },
+  // ===== Lothane =====
+  'prairion:factory'(M){ const k=kit(M), {add}=k, gr=fm(k,'#8a8e94'), g2=fm(k,'#5e6268'), dk=fm(k,'#2e3138'), red=fm(k,'#9a2a24');   // the imperial factory: assembly halls, a drum tower, smokestacks and fresh interceptors on the apron
+    add(BOX(1.3,.46,.7),gr,-.15,.23,-.35); for(let i=0;i<5;i++) add(BOX(.26,.14,.7),g2,-.67+i*.26,.5,-.35,0,0,.5); add(BOX(1.32,.05,.01),red,-.15,.38,.006);
+    [-.6,-.15,.3].forEach(x=>{ add(BOX(.26,.3,.01),dk,x,.15,.006); add(BOX(.26,.02,.01),k.lit,x,.31,.007); });
+    add(CYL(.3,.34,1.0,12),gr,.78,.5,-.45); [.3,.6,.9].forEach(y=>add(new T3.TorusGeometry(.32,.02,4,14),g2,.78,y,-.45,Math.PI/2)); add(CYL(.2,.3,.12,12),g2,.78,1.06,-.45); add(BOX(.04,.25,.01),k.lit,.78,.5,-.13);
+    [[-.55,-.72],[-.25,-.75],[.05,-.72]].forEach(([x,z])=>{ add(CYL(.05,.07,.85,8),g2,x,.43,z); add(new T3.TorusGeometry(.055,.012,4,8),red,x,.75,z,Math.PI/2); smoke(k,x,.95,z,4,'#7a7a80'); });
+    add(BOX(1.9,.012,.6),fm(k,'#6a6e74'),0,.006,.4); for(let i=0;i<7;i++) add(BOX(.18,.014,.02),fm(k,'#e8d84a'),-.8+i*.27,.014,.12);
+    VEH.dart(k,-.5,.12,.4,.3,1.1); VEH.dart(k,0,.12,.5,.3,1.1); VEH.dart(k,.5,.12,.4,.3,1.1); return k.g; },
+  'prairion:tower'(M){ const k=kit(M), {add}=k, st=fm(k,'#8a8070'), mt=fm(k,'#6a6e74'), rust=fm(k,'#8a5a3a'), grass=fm(k,'#b8a86a');   // the old rebel tower: a lone lattice pylon with a lookout cabin high over the grass
+    for(let i=0;i<4;i++){ const a=i/4*Math.PI*2+Math.PI/4; rod(k.g,mt,Math.cos(a)*.38,0,Math.sin(a)*.38,Math.cos(a)*.13,1.35,Math.sin(a)*.13,.025,.018); }
+    for(let j=0;j<5;j++){ const y=.15+j*.27, rr=.38-.25*(y/1.35); add(new T3.TorusGeometry(rr*1.414,.01,4,4),mt,0,y,0,Math.PI/2,0,Math.PI/4); for(let i=0;i<4;i++){ const a=i/4*Math.PI*2+Math.PI/4, b=a+Math.PI/2, y2=y+.27, r2=.38-.25*(y2/1.35); if(j<4) rod(k.g,mt,Math.cos(a)*rr,y,Math.sin(a)*rr,Math.cos(b)*r2,y2,Math.sin(b)*r2,.008); } }
+    add(BOX(.42,.24,.42),rust,0,1.47,0); add(BOX(.44,.06,.44),fm(k,'#5a3a2a'),0,1.62,0); add(BOX(.3,.08,.01),k.lit,0,1.5,.215); add(BOX(.5,.02,.5),mt,0,1.35,0);
+    add(CYL(.008,.008,.4,4),mt,.12,1.85,.1); add(new T3.SphereGeometry(.16,10,5,0,Math.PI*2,0,.8),fm(k,'#c8c4b8',{side:T3.DoubleSide}),-.1,1.85,-.05,Math.PI-.6,0,0); add(SPH(.025,5,4),k.red,.12,2.06,.1);
+    for(let i=0;i<14;i++){ const a=i*2.4, d=.5+(i%4)*.15; add(CONE(.06,.18,4),grass,Math.cos(a)*d,.09,Math.sin(a)*d); } return k.g; },
+  'prairion:cave'(M){ const k=kit(M), {add}=k, rk=[fm(k,'#8a8070'),fm(k,'#6e6658'),fm(k,'#a8a090')];   // the grass wolf den: a rock outcrop, a dark burrow and the pack keeping watch
+    [[-.35,-.4,.42],[.3,-.45,.48],[0,-.7,.4],[-.75,-.2,.3],[.75,-.25,.32]].forEach(([x,z,r],i)=>add(new T3.DodecahedronGeometry(r,0),rk[i%3],x,r*.55,z,i,i*1.3,0,1,.8,1));
+    add(k.hemi(.22,10),k.dark,0,0,-.08,0,0,0,1.2,1,.6); add(new T3.DodecahedronGeometry(.16,0),rk[2],0,.44,-.2,0,0,0,2.2,.6,1);
+    VEH.wolf(k,.45,.25,-.6,1.4,'#eceae4',true); VEH.wolf(k,-.45,.35,.5,1.3,'#dcdad2'); VEH.wolf(k,.05,.55,-1.5,1.2,'#e4e2da'); VEH.wolf(k,.3,-.38,.2,1.1,'#d4d2ca');
+    add(CYL(.012,.012,.18,4),fm(k,'#efe6d0'),-.2,.015,.6,0,.5,Math.PI/2); return k.g; },
+  'prairion:cantina'(M){ const k=kit(M), {add}=k, wall=[fm(k,'#e8dcc4'),fm(k,'#d8c8a4'),fm(k,'#e4d0b0')], roof=fm(k,'#8a7a62'), aw=[fm(k,'#c86a3a'),fm(k,'#4a8a9a'),fm(k,'#d8b84a')];   // the market town: a square of round-roofed shops, awnings, stalls and a fountain
+    add(CYL(.9,.9,.02,20),fm(k,'#bcae90'),0,.01,.05);
+    [[-.6,-.5,.5,0],[.2,-.65,.6,0],[.85,-.1,.45,-1.2],[-.95,.1,.4,1.2]].forEach(([x,z,w,ry],i)=>{ const a=sub(k,x,0,z,ry,1); a(BOX(w,.36,.34),wall[i%3],0,.18,0); a(k.half(.17,w,10),roof,0,.36,0,0,Math.PI/2,0,1,.8,1);
+      a(BOX(.12,.2,.01),k.dark,0,.1,.171); a(BOX(.08,.06,.01),k.lit,-w*.3,.24,.171); a(BOX(.08,.06,.01),k.lit,w*.3,.24,.171); a(BOX(w*.9,.012,.16),aw[i%3],0,.3,.24,.35,0,0); });
+    add(CYL(.18,.2,.08,12),fm(k,'#a89a7a'),0,.04,.1); add(CYL(.15,.15,.01,12),fm(k,'#4a8aa0',{roughness:.1}),0,.085,.1); add(CYL(.03,.04,.18,6),fm(k,'#a89a7a'),0,.17,.1);
+    [[-.45,.45],[.4,.5]].forEach(([x,z],i)=>{ add(BOX(.24,.1,.12),fm(k,'#7a5a3a'),x,.05,z); add(BOX(.26,.012,.16),aw[(i+1)%3],x,.22,z); [-.11,.11].forEach(dx=>add(CYL(.006,.006,.2,3),fm(k,'#5a4028'),x+dx,.12,z+.06)); add(BOX(.05,.04,.04),aw[2],x-.05,.12,z); });
+    VEH.hauler(k,.55,.18,.65,-.3,.9,'#a85a3a'); return k.g; },
+  'prairion:temple'(M){ const k=kit(M), {add}=k, grass=fm(k,'#9aa060'), st=fm(k,'#b8b0a0'), st2=fm(k,'#8a8478');   // the ancient temple: a grassed-over mound with one carved spire and a ring of standing stones
+    add(k.hemi(.75,14),grass,0,0,-.15,0,0,0,1,.42,1); add(CONE(.14,1.0,4),st,0,.75,-.15,0,Math.PI/4,0); add(BOX(.36,.08,.36),st2,0,.3,-.15,0,Math.PI/4,0);
+    for(let i=0;i<3;i++) add(BOX(.05,.012,.01),glowM(k,'#8ad8ff',1.4),0,.5+i*.12,-.06+i*.008);
+    add(k.half(.12,.12,8),st2,0,.17,.52,0,0,0); add(BOX(.24,.17,.12),st2,0,.085,.52); add(BOX(.14,.16,.01),k.dark,0,.08,.581);
+    for(let i=0;i<8;i++){ const a=i/8*Math.PI*2+.2; add(BOX(.08,.24+(i%3)*.06,.06),st,Math.cos(a)*.95,.12,Math.sin(a)*.95-.1,0,-a,(i%2-.5)*.1); } return k.g; },
+  'prairion:outpost'(M){ const k=kit(M), {add}=k, gr=fm(k,'#8a8e94'), g2=fm(k,'#5e6268'), red=fm(k,'#9a2a24');    // the comms spire: a needle mast over a fenced compound
+    add(CYL(.32,.38,.22,6),gr,0,.11,-.1); add(CYL(.3,.3,.03,6),g2,0,.235,-.1); add(CYL(.04,.13,1.6,6),gr,0,1.05,-.1); for(let i=0;i<4;i++) add(new T3.TorusGeometry(.12-i*.022,.012,4,8),g2,0,.5+i*.35,-.1,Math.PI/2);
+    for(let i=0;i<3;i++) add(SPH(.022,5,4),k.red,0,.8+i*.45,-.02); add(BOX(.36,.02,.02),g2,0,1.6,-.1); add(SPH(.03,5,4),k.red,0,1.87,-.1);
+    add(BOX(.24,.16,.2),gr,.65,.08,.25); add(new T3.SphereGeometry(.14,10,5,0,Math.PI*2,0,.8),fm(k,'#c8c4b8',{side:T3.DoubleSide}),.65,.3,.25,Math.PI-.5,0,0);
+    for(let i=0;i<12;i++){ const a=i/12*Math.PI*2; add(CYL(.01,.01,.2,4),g2,Math.cos(a)*.95,.1,Math.sin(a)*.8); } VEH.dart(k,-.55,.12,.45,.4,1); add(BOX(.4,.02,.01),red,0,.15,.25); return k.g; },
+  // ===== Kaminar =====
+  'tidewell:tower'(M){ const k=kit(M), {add,hemi}=k, wh=fm(k,'#e8eef2'), gr=fm(k,'#aebdca'), dk=fm(k,'#6c7c8a');   // stilt city: white domed pods standing on legs out of a storm sea
+    sea(k,1.08); const pods=[[-.5,-.3,.34,.55],[.35,-.45,.42,.8],[.6,.35,.26,.45],[-.45,.45,.22,.38]];
+    pods.forEach(([x,z,r,h])=>{ for(let i=0;i<5;i++){ const a=i/5*Math.PI*2; add(CYL(.018,.022,h,5),dk,x+Math.cos(a)*r*.6,h/2,z+Math.sin(a)*r*.6); }
+      add(CYL(r,r*.75,.1,14),wh,x,h+.05,z); const d=add(hemi(r,14),wh,x,h+.1,z); d.scale.y=.55; add(new T3.TorusGeometry(r*.92,.012,4,16),k.lit,x,h+.15,z,Math.PI/2); add(CYL(.02,.02,.2,4),gr,x,h+.1+r*.55+.1,z); });
+    [[0,1],[1,2],[0,3]].forEach(([i,j])=>{ const A=pods[i], B=pods[j]; rod(k.g,gr,A[0],A[3]+.05,A[1],B[0],B[3]+.05,B[1],.025,.025,4); });
+    rain(k,46); return k.g; },
+  'tidewell:factory'(M){ const k=kit(M), {add}=k, wh=fm(k,'#e8eef2'), gr=fm(k,'#aebdca'), dk=fm(k,'#6c7c8a'), tube=fm(k,'#9ae8ff',{emissive:lin('#4ac8f0'),emissiveIntensity:.8,transparent:true,opacity:.75});   // the cloning labs: a long white hall opened up to show rows of glowing growth tubes
+    sea(k,1.08,'#34505e','#dfe8ee',10,5); for(let i=0;i<6;i++) add(CYL(.025,.03,.3,5),dk,-.75+i*.3,.15,(i%2?-.4:.2));
+    add(BOX(1.7,.05,.75),gr,0,.32,-.1); add(BOX(1.7,.3,.04),wh,0,.5,-.45); [-.85,.85].forEach(x=>add(BOX(.04,.3,.75),wh,x,.5,-.1)); for(let i=0;i<5;i++) add(new T3.TorusGeometry(.37,.02,4,12,Math.PI),wh,-.8+i*.4,.34,-.1,0,Math.PI/2,0,1,.75,1);
+    for(let row=0;row<2;row++) for(let i=0;i<8;i++){ const x=-.72+i*.2, z=-.3+row*.24; add(CYL(.045,.045,.22,8),tube,x,.46,z); add(CYL(.05,.05,.03,8),dk,x,.36,z); add(CYL(.05,.05,.02,8),dk,x,.58,z); }
+    add(BOX(1.7,.02,.02),k.lit,0,.62,.26); rain(k,30,4); return k.g; },
+  'tidewell:hangar'(M){ const k=kit(M), {add}=k, wh=fm(k,'#e8eef2'), gr=fm(k,'#aebdca'), dk=fm(k,'#6c7c8a');   // the storm landing pad: a round deck on legs, a docking arm and a bounty ship sheltering from the rain
+    sea(k,1.08,'#34505e','#dfe8ee',12,7); for(let i=0;i<6;i++){ const a=i/6*Math.PI*2; add(CYL(.03,.035,.4,5),dk,Math.cos(a)*.55,.2,Math.sin(a)*.55); }
+    add(CYL(.78,.78,.06,18),gr,0,.42,0); add(CYL(.7,.7,.008,18),fm(k,'#8a9aa8'),0,.455,0); for(let i=0;i<10;i++){ const a=i/10*Math.PI*2; add(SPH(.015,4,3),k.lit,Math.cos(a)*.74,.46,Math.sin(a)*.74); }
+    add(BOX(.12,.5,.12),wh,-.75,.65,-.35); add(BOX(.5,.06,.06),wh,-.55,.85,-.35,0,.5,0);
+    VEH.hauler(k,.05,.62,0,.3,1.4,'#4a6a5a'); rain(k,46,8); return k.g; },
+  'tidewell:bridge'(M){ const k=kit(M), {add,hemi}=k, wh=fm(k,'#e8eef2'), gr=fm(k,'#aebdca'), dk=fm(k,'#6c7c8a'), foam=fm(k,'#f4f8fb');   // the wave platform: a long walkway between two pods with breakers crashing under it
+    sea(k,1.08,'#2e4a58','#dfe8ee',8,9); [[-.8,-.2,.3],[.8,.0,.26]].forEach(([x,z,r])=>{ for(let i=0;i<4;i++){ const a=i/4*Math.PI*2; add(CYL(.02,.02,.45,5),dk,x+Math.cos(a)*r*.6,.22,z+Math.sin(a)*r*.6); } add(CYL(r,r*.75,.1,14),wh,x,.5,z); const d=add(hemi(r,14),wh,x,.55,z); d.scale.y=.55; add(new T3.TorusGeometry(r*.92,.012,4,16),k.lit,x,.6,z,Math.PI/2); });
+    add(BOX(1.2,.03,.12),gr,0,.5,-.1,0,-.12,0); for(let i=0;i<5;i++){ add(CYL(.016,.016,.5,4),dk,-.5+i*.25,.25,-.1+i*.03); add(CYL(.006,.006,.12,3),dk,-.5+i*.25,.57,-.04+i*.03); } add(BOX(1.2,.008,.008),dk,0,.63,-.04,0,-.12,0);
+    [[-.3,.35],[.25,.45],[.0,.75]].forEach(([x,z])=>{ add(new T3.CylinderGeometry(.06,.06,.6,8,1,false,0,Math.PI),foam,x,.06,z,0,0,Math.PI/2); add(CONE(.05,.12,5),foam,x,.12,z+.05,.8); });
+    rain(k,46,12); return k.g; },
+  'tidewell:lake'(M){ const k=kit(M), {add}=k, wave=fm(k,'#3a5a6a',{roughness:.2}), foam=fm(k,'#e8f0f4'), hide=fm(k,'#4a5a6a');   // the deep water: heavy swells, a beacon buoy, and something huge rising out of the sea
+    sea(k,1.08,'#2a4654','#dfe8ee',16,13); for(let i=0;i<5;i++){ add(new T3.CylinderGeometry(.09,.09,1.6-i*.15,6,1,false,0,Math.PI),wave,0,.0,-.7+i*.32,0,0,Math.PI/2,1,1.2,.8); add(BOX(1.4-i*.15,.012,.03),foam,0,.11,-.72+i*.32); }
+    const pts=[[-.55,-.05,.1],[-.35,.35,.05],[-.1,.5,.0],[.15,.35,-.05],[.3,-.05,-.1]].map(q=>new T3.Vector3(...q)); k.g.add(new T3.Mesh(new T3.TubeGeometry(new T3.CatmullRomCurve3(pts),16,.09,8,false),hide));
+    for(let i=0;i<4;i++) add(CONE(.04,.12,4),fm(k,'#6a7a8a'),-.32+i*.12,.5-Math.abs(i-1.5)*.06,.03,0,0,-.2+i*.15);
+    add(CYL(.06,.08,.14,8),fm(k,'#d84a2a'),.7,.07,.45); add(CYL(.01,.01,.24,4),fm(k,'#3a3a3a'),.7,.25,.45); glowAt(k,'#ffd24a',.4,.7,.7,.38,.45); rain(k,40,14); return k.g; },
+  'tidewell:arena'(M){ const k=kit(M), {add,hemi}=k, wh=fm(k,'#e8eef2'), gr=fm(k,'#aebdca'), dk=fm(k,'#6c7c8a'), tgt=fm(k,'#d84a2a');   // the training hall: an open-roofed drill floor with rows of target drones and an overseer's gallery
+    sea(k,1.08,'#34505e','#dfe8ee',8,15); for(let i=0;i<8;i++){ const a=i/8*Math.PI*2; add(CYL(.03,.035,.3,5),dk,Math.cos(a)*.7,.15,Math.sin(a)*.6); }
+    add(CYL(.9,.9,.06,24),gr,0,.33,0,0,0,0,1,1,.85); add(new T3.CylinderGeometry(.9,.9,.2,24,1,true,Math.PI*.6,Math.PI*.8),fm(k,'#e8eef2',{side:T3.DoubleSide}),0,.46,0,0,Math.PI,0,1,1,.85);
+    add(new T3.TorusGeometry(.9,.03,4,24,Math.PI*.8),wh,0,.56,0,-Math.PI/2,0,Math.PI*1.1,1,.85,1); add(BOX(.5,.16,.14),wh,0,.62,-.62); add(BOX(.46,.04,.01),k.lit,0,.62,-.548);
+    for(let r=0;r<3;r++) for(let i=0;i<5;i++){ const x=-.48+i*.24, z=-.25+r*.24; add(CYL(.008,.008,.16,4),dk,x,.44,z); add(CYL(.045,.045,.012,10),tgt,x,.53,z,Math.PI/2); add(CYL(.02,.02,.014,8),wh,x,.53,z+.004,Math.PI/2); }
+    rain(k,30,16); return k.g; },
+  // ===== Geonix =====
+  'ochrava:factory'(M){ const k=kit(M), {add}=k, rk=[fm(k,M.l),fm(k,M.m),fm(k,M.d)], mt=fm(k,'#6a5a50'), dk=fm(k,'#2e2622'), part=fm(k,'#b8a070'), lava=lavaM(k);   // the droid foundry: conveyor lines, a tipping crucible of molten metal and stamping presses under the rock
+    [[-.9,-.55,.5],[.9,-.6,.55],[0,-.9,.6]].forEach(([x,z,r],i)=>add(new T3.DodecahedronGeometry(r,0),rk[i%3],x,r*.7,z,i,i,0,1,1.3,1));
+    [-.1,.3].forEach(z=>{ add(BOX(1.6,.06,.14),mt,0,.2,z); add(BOX(1.6,.012,.12),dk,0,.235,z); for(let i=0;i<4;i++) add(CYL(.012,.012,.2,4),mt,-.7+i*.46,.1,z); for(let i=0;i<7;i++) i%2?add(SPH(.035,6,4),part,-.7+i*.22,.275,z):add(BOX(.06,.05,.06),part,-.7+i*.22,.265,z); });
+    add(CYL(.17,.12,.22,10),mt,-.55,.78,-.35,0,0,.7); add(CYL(.025,.02,.5,6),lava,-.4,.45,-.33,0,0,.12); add(CYL(.13,.13,.05,10),mt,-.37,.2,-.33); add(CYL(.11,.11,.01,10),lava,-.37,.226,-.33); glowAt(k,'#ff7a2a',.7,.6,-.4,.35,-.3);
+    [.35,.72].forEach(x=>{ add(BOX(.22,.06,.22),mt,x,.62,-.3); [-.09,.09].forEach(dx=>add(CYL(.016,.016,.42,4),mt,x+dx,.4,-.3)); add(BOX(.16,.1,.16),dk,x,.45,-.3); add(BOX(.2,.04,.2),mt,x,.22,-.3); });
+    add(BOX(1.9,.04,.04),mt,0,.95,0); [-.95,.95].forEach(x=>add(CYL(.02,.02,.95,4),mt,x,.47,0)); add(BOX(.12,.08,.1),dk,.1,.89,0); for(let i=0;i<5;i++) add(SPH(.012,4,3),glowM(k,'#ffd24a',2.5),-.3+i*.05,.3+(i%2)*.04,-.25); return k.g; },
+  'ochrava:arena'(M){ const k=kit(M), {add}=k, rk=[fm(k,M.l),fm(k,M.m),fm(k,M.d)], mt=fm(k,'#4a3a32');   // the beast arena: tiers cut into the rock, three execution pillars and brutes loose on the sand
+    for(let i=0;i<4;i++) add(new T3.CylinderGeometry(.82+i*.13,.82+i*.13,.12+i*.11,26,1,false,Math.PI*.52,Math.PI*.96),rk[i%2],0,(.12+i*.11)/2,0,0,0,0,1,1,.78);
+    add(new T3.CircleGeometry(.82,26),fm(k,'#d8a878'),0,.006,0,-Math.PI/2,0,0,1,.78,1); add(BOX(.34,.18,.12),rk[2],0,.5,-.98); add(BOX(.3,.05,.01),k.lit,0,.48,-.918);
+    [-.32,0,.32].forEach(x=>{ add(CYL(.045,.06,.6,6),rk[0],x,.3,.12); add(CYL(.06,.06,.04,6),rk[2],x,.62,.12); add(new T3.TorusGeometry(.035,.008,4,8),mt,x,.42,.17); add(CYL(.004,.004,.16,3),mt,x,.32,.175); });
+    VEH.brute(k,-.5,-.05,.6,1.25,'#8a6a50'); VEH.brute(k,.55,.0,2.5,1.05,'#6a5a5a'); return k.g; },
+  'ochrava:tower'(M){ const k=kit(M), {add}=k, rk=[fm(k,M.l),fm(k,M.m),fm(k,M.d)], wing=fm(k,'#3a2a22');   // the hive spires: termite-mound towers riddled with windows, and the winged workers circling them
+    [[0,-.25,.3,1.75],[-.48,-.4,.22,1.2],[.48,-.35,.24,1.35],[-.22,.25,.16,.85],[.35,.3,.14,.75],[-.75,.1,.13,.65],[.78,.08,.13,.7]].forEach(([x,z,r,h],i)=>{
+      add(CONE(r,h,7),rk[i%3],x,h/2,z,0,i,0); add(SPH(r*.85,7,5),rk[(i+1)%3],x,h*.25,z,0,0,0,1,.8,1); add(SPH(r*.55,7,5),rk[(i+2)%3],x,h*.55,z,0,0,0,1,.8,1);
+      for(let j=0;j<4;j++){ const a=j*1.7+i, y=h*(.18+j*.17), rr=r*(1-y/h)*1.02; add(BOX(.03,.045,.01),k.dark,x+Math.sin(a)*rr*.5,y,z+rr*.86,0,0,0); if(j==1) add(BOX(.02,.03,.005),k.lit,x+Math.sin(a)*rr*.5,y,z+rr*.87); } });
+    for(let i=0;i<6;i++){ const a=i*1.1, x=Math.cos(a)*.7, z=Math.sin(a)*.5, y=.9+(i%3)*.25; [1,-1].forEach(sd=>add(BOX(.08,.004,.03),wing,x,y,z+sd*.02,sd*.4,a,0)); add(SPH(.015,4,3),k.dark,x,y,z); } return k.g; },
+  'ochrava:pit'(M){ const k=kit(M), {add}=k, rk=[fm(k,M.l),fm(k,M.m),fm(k,M.d)];   // the red canyon: banded mesas split by a deep cut, with a stone span over it
+    [-1,1].forEach(sd=>{ for(let j=0;j<5;j++) add(BOX(.78-j*.05,.13,1.7-j*.08),rk[(j+(sd>0?1:0))%3],sd*(.56+j*.02),.065+j*.13,-.05+j*.01*sd); add(new T3.DodecahedronGeometry(.16,0),rk[2],sd*.85,.72,-.5,1,sd,0); });
+    add(BOX(.28,.01,1.9),fm(k,'#4a1e0e'),0,.004,0); [[.0,.4,.2],[.05,-.5,.16]].forEach(([x,z,r])=>add(CONE(r*.5,.5,5),rk[1],x,.25,z));
+    add(BOX(.5,.05,.12),rk[0],0,.63,.1); add(new T3.TorusGeometry(.16,.035,4,10,Math.PI),rk[0],0,.5,.1); VEH.hauler(k,.05,.3,-.35,.4,.7,'#5a7a4a'); return k.g; },
+  'ochrava:cave'(M){ const k=kit(M), {add}=k, rk=[fm(k,M.l),fm(k,M.m),fm(k,M.d)], egg=fm(k,'#f0d890',{emissive:lin('#ffb84a'),emissiveIntensity:.6});   // the catacombs: a honeycomb of burrow cells in the cliff, some still holding glowing eggs
+    add(k.hemi(.85,12),rk[1],0,0,-.4,0,0,0,1.2,.75,.8); add(BOX(1.5,.62,.12),rk[0],0,.31,.08);
+    for(let r=0;r<4;r++) for(let i=0;i<8;i++){ const x=-.6+i*.17+(r%2)*.085, y=.1+r*.14; if(Math.abs(x)<.14&&r<2) continue; add(CYL(.06,.06,.02,6),k.dark,x,y,.145,Math.PI/2,0,Math.PI/6); if((r*8+i)%5==2) add(SPH(.035,7,5),egg,x,y,.15,0,0,0,1,1.3,1); }
+    add(k.hemi(.16,10),k.dark,0,0,.15,0,0,0,1,1.5,.4); glowAt(k,'#ffb84a',.35,.35,0,.12,.2); [[-.7,.5],[.7,.45]].forEach(([x,z])=>add(new T3.DodecahedronGeometry(.18,0),rk[2],x,.12,z,x,z,0)); return k.g; },
+  'ochrava:hangar'(M){ const k=kit(M), {add}=k, gr=fm(k,'#6e6058'), dk=fm(k,'#3a302a');    // the gunship field: troop carriers lined up for the big push
+    add(BOX(2.0,.02,1.4),fm(k,'#a87a58'),0,.01,0); for(let i=0;i<8;i++) add(SPH(.014,4,3),k.lit,-.9+i*.26,.025,.62);
+    [[-.55,-.35],[.1,-.42],[.7,-.35],[-.45,.2],[.25,.18]].forEach(([x,z],i)=>VEH.hauler(k,x,.22+(i%2)*.05,z,.35,1.05,'#5a7a4a'));
+    add(CYL(.08,.1,.7,6),gr,-.85,.35,-.55); add(BOX(.26,.12,.26),dk,-.85,.76,-.55); add(BOX(.24,.04,.01),k.lit,-.85,.77,-.42); return k.g; },
+  // ===== Coruskar =====
+  'ecumen:dome'(M){ const k=kit(M), {add,hemi}=k, wall=fm(k,'#e4e2dc'), st=fm(k,'#b4b0a8'), dk=fm(k,'#5a5852');   // the senate dome: a vast low dome ringed by columns, an avenue of statues before it, the city behind
+    towersAt(k,[[-.85,-.8,.2,1.2],[-.55,-.9,.16,1.6],[.6,-.9,.18,1.4],[.9,-.7,.16,1.0]]);
+    add(CYL(1.0,1.0,.04,26),st,0,.02,-.05); add(CYL(.6,.64,.2,26),wall,0,.14,-.2); const d=add(hemi(.62,22),wall,0,.24,-.2); d.scale.y=.42; add(new T3.TorusGeometry(.6,.02,4,26),st,0,.25,-.2,Math.PI/2);
+    for(let i=0;i<18;i++){ const a=i/18*Math.PI*2; add(CYL(.018,.018,.2,5),st,Math.cos(a)*.66,.14,-.2+Math.sin(a)*.66); } add(BOX(.18,.14,.02),k.dark,0,.1,.46);
+    for(let i=0;i<4;i++) [-1,1].forEach(sd=>{ add(BOX(.07,.05,.07),st,sd*.2,.065,.62+i*.1); add(BOX(.03,.12,.03),wall,sd*.2,.15,.62+i*.1); }); return k.g; },
+  'ecumen:bridge'(M){ const k=kit(M), {add}=k, cs=['#c8582a','#3a6ab0','#d8b83a','#e8e6e0','#6aa84a'];   // sky-lane traffic: rivers of air-cars streaming between the towers
+    towersAt(k,[[-.8,-.6,.26,1.5],[-.3,-.8,.22,1.9],[.3,-.7,.24,1.7],[.8,-.5,.2,1.3],[-.65,.4,.18,.9],[.7,.45,.2,1.0],[0,.6,.14,.6]]);
+    [[.55,.0],[.85,.3],[1.15,-.25]].forEach(([y,off],L)=>{ for(let i=0;i<9;i++){ const t=-1+i*.25, x=t, z=off+t*.25; VEH.car(k,x,y,z,-Math.atan2(.25,1),.9+(i%2)*.15,cs[(i+L)%5]); } add(BOX(2.2,.004,.04),fm(k,'#bfe0ff',{transparent:true,opacity:.35,depthWrite:false}),0,y-.03,off,0,-Math.atan2(.25,1),0); }); return k.g; },
+  'ecumen:cave'(M){ const k=kit(M), {add}=k, dk=[fm(k,'#3a3a40'),fm(k,'#2e2e34'),fm(k,'#46464c')], pipe=fm(k,'#5a5852'), neon=['#ff4ab0','#4ae8ff','#ffd24a','#8a6aff'];   // the underlevels: a narrow canyon street under the towers, neon signs, steam and puddles
+    [-1,1].forEach(sd=>{ for(let i=0;i<4;i++){ const h=.5+((i*7+(sd>0?3:0))%5)*.1, z=-.75+i*.45; add(BOX(.55,h,.4),dk[i%3],sd*.55,h/2,z); add(BOX(.012,.18,.1),glowM(k,neon[(i+(sd>0?2:0))%4],1.8),sd*.27,.3+i*.05,z+.1); add(BOX(.2,.06,.012),glowM(k,neon[(i+1)%4],1.6),sd*.5,h*.7,z+.206); add(BOX(.012,.12,.08),fm(k,'#000000',{emissive:lin('#ffd27a'),emissiveIntensity:.5}),sd*.275,.6,z-.05); } add(CYL(.03,.03,1.8,6),pipe,sd*.3,.85,0,Math.PI/2); });
+    add(BOX(.5,.012,2),fm(k,'#26262a',{roughness:.2,metalness:.3}),0,.006,0); [[-.1,.3],[.12,-.4]].forEach(([x,z])=>add(new T3.CircleGeometry(.1,10),fm(k,'#4a6a8a',{roughness:.05,metalness:.4}),x,.014,z,-Math.PI/2));
+    smoke(k,-.05,.1,.1,4,'#c8c8d0'); VEH.bike(k,.12,.08,.5,.3,1,'#8a6aff'); add(BOX(.16,.24,.01),glowM(k,'#ffb05a',.9),-.27,.12,-.25,0,Math.PI/2,0); return k.g; },
+  'ecumen:temple'(M){ const k=kit(M), {add}=k, st=fm(k,'#d6d0c0'), st2=fm(k,'#b4ac98'), gold=fm(k,'#d8b45a',{metalness:.6,roughness:.35});   // the monk temple: a stepped stone mountain with one golden lantern spire
+    for(let i=0;i<4;i++) add(BOX(1.6-i*.34,.2,1.3-i*.28),i%2?st2:st,0,.1+i*.2,-.15);
+    add(BOX(.3,.82,.04),st2,0,.36,.5,-.85,0,0); for(let i=0;i<8;i++) add(BOX(.3,.012,.05),fm(k,'#9a9280'),0,.06+i*.095,.47-i*.07);
+    add(CYL(.12,.16,.2,8),gold,0,.9,-.15); add(CONE(.11,.75,8),gold,0,1.37,-.15); glowAt(k,'#ffe8a0',.5,.6,0,1.2,-.15); [[-.6,-.6],[.6,-.6],[-.6,.3],[.6,.3]].forEach(([x,z])=>{ add(CYL(.02,.02,.2,4),st2,x,.5,z); add(SPH(.03,6,4),k.lit,x,.62,z); });
+    for(let i=0;i<10;i++) add(BOX(.08,.02,.012),fm(k,'#5a8a4a'),-.62+(i%5)*.31,.41+Math.floor(i/5)*.2,.36-Math.floor(i/5)*.14); return k.g; },
+  'ecumen:cantina'(M){ const k=kit(M), {add}=k, wall=fm(k,'#e8e0cc'), chrome=fm(k,'#c8ccd4',{metalness:.7,roughness:.25}), red=fm(k,'#b8402e');   // the diner district: a rounded chrome-trimmed diner under a tall neon sign, air-cars at the kerb
+    towersAt(k,[[-.8,-.75,.22,1.3],[-.35,-.85,.18,1.7],[.45,-.85,.22,1.5],[.85,-.6,.18,1.1]]);
+    add(BOX(.9,.3,.5),wall,-.05,.15,-.1); add(new T3.CylinderGeometry(.25,.25,.3,14,1,false,0,Math.PI),wall,.4,.15,-.1); add(BOX(.92,.03,.52),red,-.05,.31,-.1); add(new T3.CylinderGeometry(.26,.26,.03,14,1,false,0,Math.PI),red,.4,.31,-.1);
+    add(BOX(.92,.02,.01),chrome,-.05,.2,.151); for(let i=0;i<5;i++) add(BOX(.13,.1,.01),k.lit,-.42+i*.18,.14,.152); add(BOX(.12,.2,.01),k.dark,-.45,.1,.153);
+    add(CYL(.025,.025,.8,6),chrome,-.6,.4,.2); add(BOX(.05,.36,.16),glowM(k,'#ff4ab0',1.6),-.6,.75,.2); add(BOX(.012,.3,.12),glowM(k,'#4ae8ff',1.8),-.57,.75,.2);
+    VEH.car(k,.1,.1,.45,0,1.3,'#3a6ab0'); VEH.car(k,.55,.1,.5,0,1.3,'#d8b83a'); [-.9,.9].forEach(x=>{ add(CYL(.01,.01,.4,4),chrome,x,.2,.55); add(SPH(.025,5,4),k.lit,x,.41,.55); }); return k.g; },
+  'ecumen:tower'(M){ const k=kit(M), {add}=k, wall=fm(k,'#e4dcc8'), gold=fm(k,'#d8b45a',{metalness:.6,roughness:.35}), dk=fm(k,'#5a5852');   // the opera tower: a slender spire crowned by an onion-domed hall, ringed with lit balconies
+    add(CYL(.7,.75,.05,20),fm(k,'#b4b0a8'),0,.025,0); add(CYL(.3,.4,.3,10),wall,0,.2,0); add(CYL(.18,.3,.8,10),wall,0,.75,0); add(CYL(.14,.18,.3,10),wall,0,1.3,0);
+    [.45,.8,1.15].forEach(y=>add(new T3.TorusGeometry(.24-y*.05,.015,4,16),k.lit,0,y,0,Math.PI/2)); const o=add(SPH(.3,14,10),gold,0,1.62,0); o.scale.set(1,.85,1); add(CONE(.12,.38,10),gold,0,1.98,0); add(CYL(.006,.006,.2,3),dk,0,2.25,0);
+    add(new T3.TorusGeometry(.3,.02,4,16),k.lit,0,1.55,0,Math.PI/2); towersAt(k,[[-.75,-.6,.18,.9],[.75,-.55,.2,1.1],[-.8,.35,.14,.5]]); VEH.car(k,.5,1.0,.3,-.5,1,'#c8582a'); VEH.car(k,-.45,.8,.35,.4,1,'#3a6ab0'); return k.g; },
+  // ===== Mustakar =====
+  'ashkar:factory'(M){ const k=kit(M), {add}=k, dk=fm(k,'#2a2624'), mt=fm(k,'#4a4440'), lava=lavaM(k);   // the mining complex: a black plant on stilts reaching collector arms out over the lava
+    add(BOX(2.3,.012,.45),lava,0,.006,.45,0,.08,0); glowAt(k,'#ff5a14',1.2,.28,0,.05,.45);
+    for(let i=0;i<6;i++) add(CYL(.03,.035,.45,5),mt,-.5+i*.2,.22,-.35+(i%2)*.15); add(BOX(1.2,.3,.5),dk,0,.55,-.25); add(BOX(.8,.18,.36),mt,.05,.79,-.3); add(BOX(1.22,.03,.01),glowM(k,'#ff8a3a',1.4),0,.55,.006);
+    add(CYL(.012,.012,.5,4),mt,.35,1.1,-.3); add(SPH(.02,4,3),k.red,.35,1.36,-.3);
+    [-.55,0,.55].forEach((x,i)=>{ rod(k.g,mt,x,.5,0,x+(i-1)*.15,.42,.4,.025); add(BOX(.12,.06,.1),dk,x+(i-1)*.15,.4,.42); add(CYL(.018,.014,.38,6),lava,x+(i-1)*.15,.2,.44); });
+    smoke(k,-.3,.95,-.35,4,'#4a4440'); return k.g; },
+  'ashkar:lake'(M){ const k=kit(M), {add}=k, rk=[fm(k,'#3a2a26'),fm(k,'#1c1210'),fm(k,'#6a5650')], lava=lavaM(k), mt=fm(k,'#4a4440');   // the lava river: a glowing flood between black banks, with hover platforms riding the current
+    add(BOX(2.4,.012,.75),lava,0,.006,.05,0,.3,0); glowAt(k,'#ff5a14',1.4,.28,0,.05,.05);
+    [[-.7,-.55,.3],[-.1,-.75,.35],[.6,-.5,.28],[-.6,.65,.26],[.25,.7,.32],[.85,.45,.22]].forEach(([x,z,r],i)=>add(new T3.DodecahedronGeometry(r,0),rk[i%3],x,r*.35,z,i,i,0,1,.6,1));
+    [[-.35,.2,.3],[.3,-.05,.3]].forEach(([x,z,a])=>{ add(BOX(.34,.04,.2),mt,x,.12,z,0,a,0); add(BOX(.3,.012,.16),glowM(k,'#7ad0ff',1.2),x,.098,z,0,a,0); add(CYL(.008,.008,.16,3),mt,x+.12,.22,z); });
+    [[-.75,.2],[.7,-.1],[.05,.35]].forEach(([x,z],i)=>{ add(CONE(.05,.26+i*.06,6),lava,x,.13+i*.03,z); add(SPH(.025,5,4),lava,x+.03,.34+i*.06,z); }); smoke(k,.1,.2,-.1,5,'#4a4440'); return k.g; },
+  'ashkar:outpost'(M){ const k=kit(M), {add,hemi}=k, rk=[fm(k,'#3a2a26'),fm(k,'#1c1210')], dk=fm(k,'#2a2624'), mt=fm(k,'#4a4440'), lava=lavaM(k);   // the control room: a black dome on a rock spur with one great window over the lava fields
+    add(new T3.DodecahedronGeometry(.75,0),rk[0],0,.0,-.15,0,.3,0,1.1,.45,1); add(CYL(.45,.5,.18,10),dk,0,.38,-.15); const d=add(hemi(.45,12),dk,0,.47,-.15); d.scale.y=.6;
+    add(new T3.SphereGeometry(.452,12,4,-.9,1.8,.9,.55),fm(k,'#ff9a5a',{emissive:lin('#ff6a2a'),emissiveIntensity:.7,roughness:.1}),0,.47,-.15,0,0,0,1,.6,1);
+    for(let i=0;i<4;i++) add(BOX(.08,.05,.05),glowM(k,['#7ad0ff','#ff5a3a','#7aff9a','#ffd24a'][i],1.6),-.18+i*.12,.5,.16);
+    add(CYL(.012,.012,.6,4),mt,.35,.95,-.35); add(SPH(.022,4,3),k.red,.35,1.26,-.35); add(BOX(.12,.02,.7),mt,-.55,.3,.35,-.3,.5,0);
+    [[.7,.5,.2],[-.75,.6,.16],[.45,.8,.12]].forEach(([x,z,r])=>{ add(new T3.CircleGeometry(r,10),lava,x,.01,z,-Math.PI/2); glowAt(k,'#ff5a14',r*2.4,.3,x,.03,z); }); return k.g; },
+  'ashkar:hangar'(M){ const k=kit(M), {add}=k, rk=fm(k,'#3a2a26'), dk=fm(k,'#2a2624'), mt=fm(k,'#5a5450'), lava=lavaM(k);   // the landing platform: a deck thrust out over the lava, a polished silver shuttle just set down
+    add(BOX(2.4,.012,1.0),lava,0,.006,.45); glowAt(k,'#ff5a14',1.3,.28,0,.05,.5); add(new T3.DodecahedronGeometry(.6,0),rk,-.2,.1,-.75,0,.4,0,2,.6,1);
+    add(BOX(1.3,.06,.8),mt,0,.42,.05); for(let i=0;i<4;i++) add(CYL(.035,.04,.42,5),dk,-.5+i*.33,.21,-.25+(i%2)*.1); rod(k.g,dk,-.6,.4,.4,-.3,.0,-.3,.03); rod(k.g,dk,.6,.4,.4,.3,.0,-.3,.03);
+    for(let i=0;i<9;i++){ add(CYL(.006,.006,.12,3),mt,-.62+i*.155,.5,.44); } add(BOX(1.26,.008,.008),mt,0,.56,.44);
+    VEH.shuttle(k,0,.45,.0,.3,1.4,'#d8dce4',{metalness:.9,roughness:.18}); smoke(k,.7,.15,.6,4,'#4a4440'); return k.g; },
+  'ashkar:pit'(M){ const k=kit(M), {add}=k, rk=[fm(k,'#3a2a26'),fm(k,'#1c1210'),fm(k,'#6a5650')], lava=lavaM(k);   // the fire falls: molten rivers spilling off a black cliff into a boiling pool
+    add(BOX(2.1,.95,.4),rk[1],0,.475,-.75); for(let i=0;i<6;i++) add(new T3.DodecahedronGeometry(.3+(i%2)*.08,0),rk[i%3],-1+i*.4,.95,-.75+(i%2)*.08,i,i,0,1,.6,.9);
+    [-.5,.02,.5].forEach((x,i)=>{ add(BOX(.16+i*.04,.95,.03),lava,x,.47,-.53); add(BOX(.2+i*.04,.03,.2),lava,x,.95,-.62); add(new T3.CylinderGeometry(.1,.1,.2+i*.04,8,1,false,0,Math.PI),lava,x,.06,-.46,0,0,Math.PI/2); });
+    add(new T3.CircleGeometry(.6,18),lava,0,.012,.15,-Math.PI/2); glowAt(k,'#ff5a14',1.3,.3,0,.05,.15); for(let i=0;i<7;i++) add(new T3.DodecahedronGeometry(.08+(i%3)*.04,0),rk[1],Math.cos(i)*.68,.04,.15+Math.sin(i)*.55,i,i,0);
+    smoke(k,-.2,.25,.2,5,'#5a4a44'); smoke(k,.35,.3,.1,4,'#5a4a44'); return k.g; },
+  'ashkar:palace'(M){ const k=kit(M), {add}=k, ob=fm(k,'#1e1a1c',{roughness:.35,metalness:.3}), rk=fm(k,'#3a2a26'), lava=lavaM(k);   // the dark castle: an obsidian needle with knife-edge buttresses, rising from an island in a lava moat
+    add(new T3.RingGeometry(.62,.95,22),lava,0,.008,0,-Math.PI/2); glowAt(k,'#ff5a14',1.5,.26,0,.05,0); add(CYL(.62,.7,.18,10),rk,0,.09,0);
+    add(CYL(.12,.28,1.5,6),ob,0,.93,-.05); add(CONE(.12,.35,6),ob,0,1.85,-.05); for(let i=0;i<4;i++){ const a=i/4*Math.PI*2+Math.PI/4; add(BOX(.05,1.0,.24),ob,Math.cos(a)*.3,.6,-.05+Math.sin(a)*.3,0,-a,Math.cos(a)*.12); }
+    for(let i=0;i<5;i++) add(BOX(.02,.1,.01),k.red,0,.5+i*.22,.13+(-i*.02)); add(BOX(.12,.16,.01),k.red,0,.26,.24);
+    [[-.4,.25],[.42,.2]].forEach(([x,z])=>{ add(CYL(.05,.08,.5,6),ob,x,.42,z); add(CONE(.06,.18,6),ob,x,.76,z); });
+    add(BOX(.16,.03,.4),ob,0,.1,.75); return k.g; },
+  // ===== Bespira =====
+  'zephyrion:dome'(M){ const k=kit(M), {add,hemi}=k, wh=fm(k,'#fbf2e8'), pe=fm(k,'#e8c8a8'), dk=fm(k,'#a8805e');   // the floating city: a terraced disc on a single tapering stalk, towers and domes on top, the cloud sea below
+    clouds(k,[[-.7,.08,.3,.22],[.65,.06,.45,.2],[.1,.05,.75,.18],[-.3,.05,-.7,.2],[.75,.07,-.5,.18]]);
+    add(CONE(.28,.75,10),pe,0,.42,0,Math.PI); add(CYL(.75,.62,.1,22),wh,0,.82,0); add(CYL(.55,.6,.08,22),pe,0,.91,0); add(CYL(.38,.42,.08,20),wh,0,.99,0);
+    [[0,.24,.26],[-.4,.5,.12],[.42,.45,.14],[.25,-.4,.12],[-.3,-.42,.1]].forEach(([x,z,h],i)=>{ add(CYL(.045,.06,h+.1,8),wh,x,.95+h/2,z); const d=add(hemi(.06,8),pe,x,1.0+h,z); d.scale.y=1.4; });
+    add(CYL(.1,.14,.45,10),wh,0,1.25,0); const t=add(hemi(.13,12),pe,0,1.47,0); t.scale.y=.8; add(CYL(.006,.006,.2,3),dk,0,1.65,0);
+    for(let i=0;i<24;i++){ const a=i/24*Math.PI*2; add(BOX(.03,.02,.005),k.lit,Math.cos(a)*.74,.82,Math.sin(a)*.74,0,-a+Math.PI/2,0); }
+    for(let i=0;i<4;i++){ const a=i/4*Math.PI*2+.4; add(BOX(.05,.12,.03),dk,Math.cos(a)*.2,.1,Math.sin(a)*.2,0,-a,0); } VEH.skiff(k,.8,1.0,.45,-.6,1.2); return k.g; },
+  'zephyrion:factory'(M){ const k=kit(M), {add}=k, mt=fm(k,'#5a4a42'), dk=fm(k,'#2e2624'), pipe=fm(k,'#8a6a5a'), slab=fm(k,'#3a4048',{metalness:.6,roughness:.3});   // the freezing chamber: a round pit of vents and pipes, a lift platform and a claw waiting over a fresh-frozen slab
+    add(new T3.CylinderGeometry(.9,.95,.25,20,1,true),mt,0,.125,0); add(new T3.RingGeometry(.62,.9,20),mt,0,.25,0,-Math.PI/2); add(new T3.CylinderGeometry(.62,.62,.25,20,1,true),fm(k,'#3a2e2a',{side:T3.BackSide}),0,.125,0);
+    add(new T3.CircleGeometry(.62,20),dk,0,.004,0,-Math.PI/2); add(CYL(.2,.22,.12,10),mt,0,.06,0); add(new T3.RingGeometry(.21,.26,16),glowM(k,'#ff7a3a',1.4),0,.125,0,-Math.PI/2);
+    add(BOX(.12,.3,.05),slab,0,.27,0,0,.3,0); add(BOX(.08,.22,.01),glowM(k,'#ff9a5a',.6),0,.27,.03,0,.3,0);
+    for(let i=0;i<8;i++){ const a=i/8*Math.PI*2; add(CYL(.035,.035,.22,6),pipe,Math.cos(a)*.48,.11,Math.sin(a)*.48); smoke(k,Math.cos(a)*.45,.25,Math.sin(a)*.45,2,'#f0f0f4'); }
+    [-.55,.55].forEach(x=>add(CYL(.025,.025,1.1,5),mt,x,.55,-.4)); add(BOX(1.2,.05,.05),mt,0,1.1,-.4); rod(k.g,mt,0,1.08,-.4,0,.75,-.05,.012); [-1,1].forEach(sd=>add(BOX(.02,.12,.02),dk,sd*.05,.7,-.03,0,0,sd*.3));
+    for(let i=0;i<6;i++) add(SPH(.02,4,3),glowM(k,'#ff7a3a',2),Math.cos(i)*.78,.27,Math.sin(i)*.78); return k.g; },
+  'zephyrion:pit'(M){ const k=kit(M), {add}=k, mt=fm(k,'#8a6a5a'), wh=fm(k,'#f0e0d0'), dk=fm(k,'#5a4a42');   // the gas mines: a rig hanging in the cloud sea, intake pipes plunging down, tank farms and loaders coming and going
+    clouds(k,[[-.6,.06,.3,.26],[.6,.05,.4,.24],[0,.04,.75,.22],[-.7,.07,-.5,.2],[.5,.06,-.6,.22],[.05,.05,0,.3]],'#f4dcc4');
+    add(BOX(1.2,.08,.6),dk,0,.62,-.1); for(let i=0;i<4;i++){ const x=-.45+i*.3; add(CYL(.035,.035,.62,6),mt,x,.32,-.1); add(CYL(.06,.04,.08,6),mt,x,.04,-.1); }
+    [[-.38,-.2],[-.1,-.22],[.2,-.2]].forEach(([x,z])=>{ add(CYL(.1,.1,.26,10),wh,x,.79,z); const d=add(k.hemi(.1,10),wh,x,.92,z); });
+    add(CYL(.07,.1,.6,8),mt,.45,.95,-.25); add(new T3.SphereGeometry(.2,12,5,0,Math.PI*2,0,.9),fm(k,'#e8d8c8',{side:T3.DoubleSide}),.45,1.45,-.2,Math.PI-.6,0,0);
+    VEH.hauler(k,-.6,.95,.35,.3,.8,'#c88a5a'); VEH.skiff(k,.6,.85,.4,-.5,1.1); return k.g; },
+  'zephyrion:bridge'(M){ const k=kit(M), {add}=k, mt=fm(k,'#8a6a5a'), dk=fm(k,'#3a2e2a'), wh=fm(k,'#f0e0d0');   // the wind tunnel: a catwalk across a howling shaft, giant fans spinning at either end
+    add(new T3.CircleGeometry(.75,22),fm(k,'#1a1412'),0,.01,0,-Math.PI/2); add(new T3.RingGeometry(.75,1.0,22),wh,0,.012,0,-Math.PI/2); add(new T3.CylinderGeometry(.75,.75,.3,22,1,true),fm(k,'#4a3a32',{side:T3.BackSide}),0,-.13,0);
+    add(BOX(1.9,.03,.12),mt,0,.2,0); [-1,1].forEach(z=>add(BOX(1.9,.008,.008),mt,0,.32,z*.06)); for(let i=0;i<9;i++) add(CYL(.005,.005,.12,3),mt,-.88+i*.22,.26,.06);
+    [-.85,.85].forEach(x=>{ add(new T3.TorusGeometry(.28,.04,6,18),dk,x,.35,-.25); for(let i=0;i<4;i++) add(BOX(.05,.24,.012),mt,x,.35,-.25,0,0,i*Math.PI/4); add(CYL(.05,.05,.04,8),mt,x,.35,-.24,Math.PI/2); add(BOX(.08,.35,.08),dk,x,.17,-.25); });
+    for(let i=0;i<6;i++) add(BOX(.3,.004,.01),fm(k,'#ffffff',{transparent:true,opacity:.4,depthWrite:false}),-.3+i*.12,.4+(i%3)*.12,.15-(i%2)*.2); return k.g; },
+  'zephyrion:cantina'(M){ const k=kit(M), {add}=k, wh=fm(k,'#fbf2e8'), pe=fm(k,'#e8c8a8'), wood=fm(k,'#7a4a32'), cloth=fm(k,'#f4f4f0');   // the grand dining hall: a bright white hall, its front opened to show the long banquet table and the chandelier
+    add(BOX(1.7,.04,1.0),pe,0,.02,-.1); add(BOX(1.7,.55,.06),wh,0,.29,-.58); [-.85,.85].forEach(x=>add(BOX(.06,.55,1.0),wh,x,.29,-.1));
+    for(let i=0;i<4;i++){ add(new T3.CylinderGeometry(.1,.1,.012,12,1,false,0,Math.PI),k.lit,-.6+i*.4,.42,-.55,Math.PI/2,0,0); add(BOX(.2,.24,.012),k.lit,-.6+i*.4,.3,-.55); }
+    add(BOX(1.1,.03,.24),cloth,0,.17,-.15); for(let i=0;i<6;i++) [-1,1].forEach(sd=>{ add(BOX(.07,.12,.06),wood,-.45+i*.18,.08,-.15+sd*.18); add(BOX(.07,.12,.012),wood,-.45+i*.18,.18,-.15+sd*.21); });
+    for(let i=0;i<5;i++) add(CYL(.012,.01,.05,6),fm(k,'#d8b45a',{metalness:.6}),-.4+i*.2,.21,-.15); add(new T3.IcosahedronGeometry(.09,0),fm(k,'#ffffff',{emissive:lin('#ffe8b0'),emissiveIntensity:.8}),0,.5,-.15); glowAt(k,'#ffe8b0',.6,.5,0,.48,-.15);
+    [-.85,.85].forEach(x=>{ add(CYL(.05,.06,.7,8),wh,x,.35,.42); add(SPH(.07,8,5),pe,x,.72,.42); }); return k.g; },
+  'zephyrion:hangar'(M){ const k=kit(M), {add}=k, wh=fm(k,'#fbf2e8'), pe=fm(k,'#e8c8a8'), dk=fm(k,'#a8805e');   // the cloud car pad: a scalloped deck on the city's edge, skiffs parked and one lifting off
+    clouds(k,[[-.7,.05,.5,.2],[.7,.05,.55,.2],[0,.04,.85,.16]]); add(CYL(.85,.75,.1,16),wh,0,.42,-.1); add(CYL(.25,.45,.4,12),pe,0,.18,-.1); for(let i=0;i<16;i++){ const a=i/16*Math.PI*2; add(SPH(.016,4,3),k.lit,Math.cos(a)*.84,.47,-.1+Math.sin(a)*.84); }
+    [[-.45,-.25,.3],[0,-.45,.2],[.45,-.25,-.3]].forEach(([x,z,r])=>{ add(new T3.CircleGeometry(.16,12),dk,x,.472,z,-Math.PI/2); VEH.skiff(k,x,.55,z,r+1.57,1.4); });
+    VEH.skiff(k,.35,.95,.35,-.4,1.4,'#c85a3a'); add(BOX(.3,.25,.2),wh,-.55,.6,.25); add(BOX(.26,.06,.01),k.lit,-.55,.65,.351); return k.g; },
+  // ===== Kashuuk =====
+  'arborea:cave'(M){ const k=kit(M), {add}=k, bark=fm(k,'#3a2618'), b2=fm(k,'#2a1a10'), web=fm(k,'#e8e8f0',{transparent:true,opacity:.45,side:T3.DoubleSide,depthWrite:false}), shr=fm(k,'#7affc8',{emissive:lin('#3affb0'),emissiveIntensity:1.2});   // the shadowlands floor: giant root buttresses in the gloom, glowing fungus, webs and eyes
+    add(new T3.CircleGeometry(1.05,20),fm(k,'#1e1a14'),0,.005,0,-Math.PI/2); bigTrunk(k,-.5,-.45,.3,1.5,bark,b2); bigTrunk(k,.6,-.35,.24,1.4,b2,bark);
+    for(let i=0;i<10;i++){ const x=-.8+(i*.37)%1.6, z=-.1+(i*.29)%.9; add(CYL(.006,.01,.05,5),fm(k,'#e8e0c8'),x,.025,z); add(SPH(.03,6,4),shr,x,.055,z,0,0,0,1,.4,1); } glowAt(k,'#3affb0',.8,.35,-.2,.05,.3);
+    const w=new T3.Mesh(new T3.CircleGeometry(.3,8),web); w.position.set(.05,.45,-.42); k.g.add(w); for(let i=0;i<4;i++) add(new T3.RingGeometry(.06+i*.07,.066+i*.07,8),fm(k,'#e8e8f0',{side:T3.DoubleSide}),.05,.45,-.415);
+    [[.3,.18],[.36,.18],[.33,.24]].forEach(([x,y])=>add(SPH(.014,4,3),glowM(k,'#ff3a3a',2.5),x,y,-.15)); mistAt(k,0,.3,.2,1.2); return k.g; },
+  'arborea:lake'(M){ const k=kit(M), {add}=k, sand=fm(k,'#e0caa0'), water=fm(k,'#3a7a8a',{roughness:.1}), wood=fm(k,'#6a4228'), bark=fm(k,'#5a3a22');   // the battle beach: sand, shallow water, log barricades and war boats running up the shore, a giant tree behind
+    add(new T3.CircleGeometry(1.05,22),water,0,.008,0,-Math.PI/2); add(new T3.CircleGeometry(1.05,22,Math.PI*.05,Math.PI*.9),sand,0,.012,-.05,-Math.PI/2);
+    bigTrunk(k,0,-.75,.26,1.6,bark,wood); for(let i=0;i<3;i++) add(new T3.TorusGeometry(.32,.025,4,14),wood,0,.6+i*.35,-.75,Math.PI/2);
+    for(let i=0;i<7;i++){ const x=-.75+i*.25; add(CYL(.03,.035,.26,5),wood,x,.12,-.15+(i%2)*.04,0,0,(i%2-.5)*.4); add(CONE(.03,.06,5),wood,x,.28,-.15); }
+    VEH.canoe(k,-.35,.04,.5,.3,1.1); VEH.canoe(k,.45,.04,.62,-.2,1.1); return k.g; },
+  'arborea:tower'(M){ const k=kit(M), {add}=k, bark=fm(k,'#5a3a22'), b2=fm(k,'#4a2e1a'), wood=fm(k,'#8a6038'), rope=fm(k,'#c8b48a'), leaf=[fm(k,'#3e6a2e'),fm(k,'#4e7a34')];   // the lift station: a wooden cage riding ropes up a colossal trunk, platforms ringing it
+    bigTrunk(k,-.1,-.2,.32,1.9,bark,b2); canopy(k,-.1,1.95,-.2,.65,leaf,5,31);
+    [.5,1.1,1.6].forEach((y,i)=>{ add(new T3.CylinderGeometry(.62-i*.05,.62-i*.05,.04,14,1,false,-.6,Math.PI*1.4),wood,-.1,y,-.2); for(let j=0;j<5;j++){ const a=-.6+j*.33; rod(k.g,b2,-.1+Math.sin(a)*.3,y-.25,-.2+Math.cos(a)*.3,-.1+Math.sin(a)*.58,y,-.2+Math.cos(a)*.58,.012); } });
+    add(BOX(.2,.24,.2),wood,.45,.85,.25); add(BOX(.16,.2,.21),fm(k,'#3a2618'),.45,.85,.25); [-1,1].forEach(sd=>add(CYL(.006,.006,1.6,3),rope,.45+sd*.06,1.4,.25)); add(CYL(.08,.08,.04,10),wood,.45,1.95,.25,Math.PI/2); add(BOX(.24,.04,.24),wood,.45,.04,.25); return k.g; },
+  // ===== Yavira =====
+  'massala:temple'(M){ const k=kit(M), {add}=k, st=fm(k,'#b8b098'), st2=fm(k,'#9a9278'), moss=fm(k,'#5e7a44'), dk=k.dark;   // the great pyramid: a stepped stone temple with a hangar slot at its foot and fighters out front
+    for(let i=0;i<6;i++){ add(BOX(1.7-i*.26,.2,1.4-i*.2),i%2?st2:st,0,.1+i*.2,-.3); add(BOX(1.72-i*.26,.03,1.42-i*.2),moss,0,.2+i*.2,-.3); }
+    add(BOX(.5,.24,.3),st,0,1.32,-.3); add(BOX(.14,.12,.01),dk,0,1.3,-.149); add(BOX(1.0,.28,.02),dk,0,.14,.41); add(BOX(1.04,.03,.04),st2,0,.3,.41);
+    add(BOX(.22,1.15,.05),st2,0,.6,.3,-.98,0,0); VEH.fighter(k,-.4,.08,.65,-.3,.9,'#c8402e'); VEH.fighter(k,.35,.08,.7,-.2,.9,'#d8a03a'); add(BOX(1.6,.006,.5),fm(k,'#8a8a6a'),0,.003,.7); return k.g; },
+  'massala:outpost'(M){ const k=kit(M), {add}=k, st=fm(k,'#b8b098'), st2=fm(k,'#8a8268'), holo=fm(k,'#7ad0ff',{emissive:lin('#3ab0ff'),emissiveIntensity:1.2,transparent:true,opacity:.6,depthWrite:false});   // the war room: a stone chamber opened to show the glowing plotting table and its hologram of the enemy station
+    add(BOX(1.7,.04,1.2),st2,0,.02,-.1); add(BOX(1.7,.5,.08),st,0,.27,-.7); [-.85,.85].forEach(x=>add(BOX(.08,.5,1.2),st,x,.27,-.1)); for(let i=0;i<5;i++) add(BOX(.12,.5,.1),st2,-.6+i*.3,.27,-.64);
+    add(CYL(.38,.4,.12,18),fm(k,'#3a3e44'),0,.1,-.1); add(new T3.CircleGeometry(.34,18),glowM(k,'#3ab0ff',.9),0,.165,-.1,-Math.PI/2); add(SPH(.16,12,8),holo,0,.45,-.1); add(new T3.CircleGeometry(.04,8),fm(k,'#1a2a3a'),.06,.5,.04,0,.3,0); glowAt(k,'#3ab0ff',.8,.5,0,.4,-.1);
+    for(let i=0;i<6;i++){ const a=i/6*Math.PI*2; add(BOX(.12,.14,.08),fm(k,'#5a5e66'),Math.cos(a)*.62,.09,-.1+Math.sin(a)*.5,0,-a,0); add(BOX(.08,.03,.01),k.lit,Math.cos(a)*.62,.14,-.1+Math.sin(a)*.5+.04,0,-a,0); } return k.g; },
+  'massala:lake'(M){ const k=kit(M), {add}=k, water=fm(k,'#3a6a5a',{roughness:.1}), st=fm(k,'#a8a088'), moss=fm(k,'#5e7a44'), leaf=[fm(k,'#3a6a2e'),fm(k,'#4e8a3a')], bark=fm(k,'#5a4a32');   // the jungle river: green water under a broken stone causeway, ruins half swallowed by trees
+    add(BOX(.6,.012,2.2),water,0,.006,0,0,-.3,0); [-1,1].forEach(sd=>{ add(BOX(.3,.36,.24),st,sd*.32,.18,.0,0,-.3,0); add(BOX(.32,.04,.26),moss,sd*.32,.37,.0,0,-.3,0); }); add(BOX(.2,.05,.26),st,-.1,.38,.05,0,-.3,.2);
+    [[-.7,-.5],[.7,-.45],[-.75,.5],[.65,.55],[.1,-.85]].forEach(([x,z],i)=>{ add(CYL(.04,.06,.7,6),bark,x,.35,z); canopy(k,x,.75,z,.32,leaf,4,40+i); });
+    [[-.5,.1],[.55,-.1]].forEach(([x,z])=>{ add(BOX(.18,.3,.18),st,x,.15,z,0,.4,0); add(BOX(.2,.03,.2),moss,x,.31,z,0,.4,0); }); add(BOX(.36,.04,.12),fm(k,'#6a4a2e'),.1,.03,.6,0,.9,0); return k.g; },
+  'massala:hangar'(M){ const k=kit(M), {add}=k, st=fm(k,'#b8b098'), st2=fm(k,'#9a9278'), floor=fm(k,'#6a6858');   // the hangar bay: a vaulted stone hall, its front opened to show fighters lined up and crews at work
+    add(BOX(1.9,.02,1.2),floor,0,.01,-.1); add(BOX(1.9,.6,.08),st,0,.3,-.7); [-.95,.95].forEach(x=>add(BOX(.08,.6,1.2),st,x,.3,-.1)); for(let i=0;i<4;i++) add(new T3.TorusGeometry(.95,.04,4,12,Math.PI*.18),st2,0,.6,-.6+i*.3,0,0,Math.PI*.41);
+    for(let i=0;i<6;i++) add(BOX(.25,.02,.03),fm(k,'#e8d84a'),-.75+i*.3,.022,.15); [[-.5,-.35],[0,-.38],[.5,-.35],[-.25,.15],[.3,.18]].forEach(([x,z],i)=>VEH.fighter(k,x,.1,z,Math.PI/2*0+(-Math.PI/2),.75,['#c8402e','#d8a03a','#3a6ab0'][i%3]));
+    for(let i=0;i<3;i++) add(BOX(.08,.05,.12),fm(k,'#8a8e94'),-.7+i*.6,.03,.45); for(let i=0;i<4;i++) add(BOX(.16,.03,.01),k.lit,-.6+i*.4,.52,-.655); return k.g; },
+  'massala:tower'(M){ const k=kit(M), {add}=k, wood=fm(k,'#7a5a3a'), st=fm(k,'#a8a088'), leaf=[fm(k,'#3a6a2e'),fm(k,'#4e8a3a'),fm(k,'#2e5a24')], mt=fm(k,'#6a6e74');   // the watchtower: a lookout poking above the jungle canopy, ladder up the side and a searchlight on top
+    add(BOX(.36,.3,.36),st,0,.15,0); for(let i=0;i<4;i++){ const a=i/4*Math.PI*2+Math.PI/4; rod(k.g,wood,Math.cos(a)*.18,.3,Math.sin(a)*.18,Math.cos(a)*.13,1.5,Math.sin(a)*.13,.025); }
+    for(let j=0;j<4;j++) add(new T3.TorusGeometry(.2-j*.012,.01,4,4),wood,0,.55+j*.25,0,Math.PI/2,0,Math.PI/4); add(BOX(.42,.04,.42),wood,0,1.5,0); add(BOX(.36,.16,.36),fm(k,'#5a4a32'),0,1.6,0); add(new T3.ConeGeometry(.3,.18,4),fm(k,'#4a3a26'),0,1.77,0,0,Math.PI/4,0);
+    add(CYL(.04,.06,.08,8),mt,.12,1.72,.18,-.6,0,0); glowAt(k,'#fff2c0',.4,.6,.12,1.7,.3); for(let i=0;i<9;i++) add(BOX(.12,.008,.01),wood,0,.35+i*.12,.21);
+    [[-.6,-.35],[.55,-.4],[-.55,.4],[.6,.35],[0,-.7],[-.85,0],[.85,0]].forEach(([x,z],i)=>{ add(CYL(.03,.05,.9,5),fm(k,'#5a4a32'),x,.45,z); canopy(k,x,.95,z,.34,leaf,4,50+i); }); return k.g; },
+  'massala:palace'(M){ const k=kit(M), {add}=k, st=fm(k,'#c8c0a8'), st2=fm(k,'#a8a088'), rug=fm(k,'#8a2a24'), ban=fm(k,'#d8b45a');   // the throne hall: a roofless colonnade, a long red aisle and the dais where the medals are given
+    add(BOX(1.4,.04,1.9),st2,0,.02,0); add(BOX(.3,.008,1.6),rug,0,.044,.1); for(let i=0;i<6;i++) [-1,1].forEach(sd=>{ add(CYL(.045,.05,.6,8),st,sd*.5,.32,-.75+i*.3); add(BOX(.1,.04,.1),st2,sd*.5,.63,-.75+i*.3); });
+    [-1,1].forEach(sd=>add(BOX(.06,.05,1.65),st2,sd*.5,.67,-.0)); for(let i=0;i<3;i++) add(BOX(.8-i*.16,.06,.25-i*.04),st,0,.07+i*.06,-.78);
+    add(BOX(.8,.5,.05),st,0,.27,-.95); [-.3,.3].forEach(x=>add(BOX(.1,.4,.01),ban,x,.38,-.92)); add(BOX(.12,.14,.01),fm(k,'#3a6ab0'),0,.4,-.92); return k.g; },
+  // ===== Utavu =====
+  'abyssia:pit'(M){ const k=kit(M), {add}=k, rk=[fm(k,M.l),fm(k,M.m),fm(k,M.d)], dk=fm(k,'#1a1610');   // the sinkhole city: a vast round shaft, terraces and pads ringing its walls, windows glowing down into the dark
+    add(new T3.RingGeometry(.62,1.05,26),rk[0],0,.18,0,-Math.PI/2); add(new T3.CylinderGeometry(1.05,1.1,.18,26,1,true),rk[1],0,.09,0); add(new T3.CircleGeometry(.62,22),dk,0,-.5,0,-Math.PI/2);
+    add(new T3.CylinderGeometry(.62,.62,.7,22,1,true),fm(k,M.m,{side:T3.BackSide}),0,-.17,0); for(let j=0;j<3;j++){ add(new T3.TorusGeometry(.6-j*.02,.025,4,24),rk[j%3],0,.06-j*.2,0,Math.PI/2); for(let i=0;i<10;i++){ const a=i/10*Math.PI*2+j*.3; if(Math.sin(a)>.2) continue; add(BOX(.04,.03,.005),k.lit,Math.cos(a)*.6,.02-j*.2,Math.sin(a)*.6,0,-a-Math.PI/2,0); } }
+    [[-.2,-.55,.0],[.35,-.48,.5]].forEach(([x,z,r])=>{ add(CYL(.12,.12,.02,10),rk[2],x,.0,z); }); VEH.skiff(k,.1,-.05,-.2,.5,1.2,'#c8a05a'); VEH.fighter(k,-.25,.1,-.15,.8,.5); return k.g; },
+  'abyssia:cave'(M){ const k=kit(M), {add}=k, rk=[fm(k,M.l),fm(k,M.m),fm(k,M.d)], hay=fm(k,'#d8c070'), wood=fm(k,'#6a4a2e');   // the lizard stables: stalls cut into the rock, troughs and hay, and the big riding lizards
+    add(k.hemi(.85,12),rk[1],0,0,-.4,0,0,0,1.2,.7,.75); for(let i=0;i<3;i++){ const x=-.45+i*.45; add(k.half(.15,.1,10),k.dark,x,.0,.15,-Math.PI/2,0,0,1,1.2,1); add(BOX(.08,.3,.1),rk[0],x-.2,.15,.14); }
+    [[-.55,.45],[.0,.55]].forEach(([x,z])=>{ add(BOX(.3,.06,.1),wood,x,.04,z); add(BOX(.26,.02,.07),fm(k,'#4a7a8a'),x,.075,z); }); [[.55,.5],[.7,.3]].forEach(([x,z])=>add(BOX(.16,.1,.12),hay,x,.05,z,0,x,0));
+    VEH.lizard(k,-.3,.25,.4,1.25,'#6a8a5a'); VEH.lizard(k,.35,.05,-.6,1.1,'#5a7a8a'); return k.g; },
+  'abyssia:hangar'(M){ const k=kit(M), {add}=k, rk=[fm(k,M.l),fm(k,M.m),fm(k,M.d)], mt=fm(k,'#8a8070'), dk=fm(k,'#3a342a');   // the cliff landing pad: a deck jutting from the sinkhole wall, a fighter waiting, the drop below
+    add(BOX(2.1,1.1,.5),rk[1],0,.55,-.75); for(let i=0;i<5;i++) add(BOX(.42,.12,.04),rk[i%3],-.84+i*.42,.2+(i%2)*.4,-.49);
+    add(CYL(.55,.55,.06,16),mt,0,.6,-.05); add(new T3.RingGeometry(.4,.45,16),fm(k,'#e8d84a'),0,.634,-.05,-Math.PI/2); rod(k.g,dk,-.35,.58,-.05,-.3,.1,-.5,.03); rod(k.g,dk,.35,.58,-.05,.3,.1,-.5,.03);
+    add(BOX(.3,.24,.06),dk,0,.75,-.48); add(BOX(.22,.18,.01),k.lit,0,.75,-.445); VEH.fighter(k,0,.7,0,.4,1.1,'#5a7aa8'); add(new T3.CircleGeometry(.9,18),fm(k,'#1a1610'),0,.004,.45,-Math.PI/2); return k.g; },
+  'abyssia:tower'(M){ const k=kit(M), {add}=k, wh=fm(k,'#e8e0cc'), mt=fm(k,'#8a8070'), rk=fm(k,M.m);   // the wind farm: tall turbine masts standing in a row across the plateau
+    add(BOX(2.0,.04,1.2),rk,0,.02,0); [[-.7,-.3,1.3],[0,-.45,1.6],[.7,-.3,1.3],[-.35,.35,1.0],[.4,.35,1.05]].forEach(([x,z,h],i)=>{
+      add(CYL(.025,.045,h,6),wh,x,h/2,z); add(BOX(.1,.07,.07),wh,x,h,z); for(let j=0;j<3;j++) add(BOX(.03,.42,.01),wh,x,h+.0,z+.04,0,0,j*Math.PI*2/3+i).geometry.translate(0,.2,0); add(SPH(.03,6,4),mt,x,h,z+.05); add(SPH(.015,4,3),k.red,x,h+.05,z); });
+    add(BOX(.3,.16,.2),mt,.8,.08,.45); return k.g; },
+  'abyssia:outpost'(M){ const k=kit(M), {add,hemi}=k, wh=fm(k,'#e8e0cc'), mt=fm(k,'#8a8070'), dk=fm(k,'#3a342a'), rk=fm(k,M.m);   // the control center: a domed post on the sinkhole lip, antenna arrays and a great listening dish
+    add(new T3.CircleGeometry(.5,18),fm(k,'#1a1610'),.45,.006,.45,-Math.PI/2); add(new T3.RingGeometry(.5,.58,18),rk,.45,.008,.45,-Math.PI/2);
+    add(CYL(.35,.4,.25,10),wh,-.3,.12,-.2); const d=add(hemi(.36,12),wh,-.3,.25,-.2); d.scale.y=.6; add(new T3.TorusGeometry(.37,.015,4,16),k.lit,-.3,.2,-.2,Math.PI/2);
+    add(CYL(.05,.08,.6,6),mt,.45,.3,-.5); add(new T3.SphereGeometry(.35,14,5,0,Math.PI*2,0,.75),fm(k,'#e8e0cc',{side:T3.DoubleSide}),.45,.95,-.45,Math.PI-.55,0,0);
+    for(let i=0;i<4;i++){ add(CYL(.008,.008,.5,3),mt,-.75+i*.1,.45,.2); add(BOX(.06,.012,.012),mt,-.75+i*.1,.65,.2); } add(BOX(.24,.12,.16),dk,-.3,.06,.25); return k.g; },
+  'abyssia:bridge'(M){ const k=kit(M), {add}=k, rk=[fm(k,M.l),fm(k,M.m),fm(k,M.d)], dk=fm(k,'#1a1610'), rope=fm(k,'#8a7a5a');   // the cliff bridge: a thin stone span across a bottomless chasm
+    add(BOX(.62,.01,2.2),dk,0,.002,0,0,.15,0); [-1,1].forEach(sd=>{ add(BOX(.75,.5,2.0),rk[sd>0?1:0],sd*.7,.25,0,0,.15,0); for(let i=0;i<4;i++) add(new T3.DodecahedronGeometry(.14,0),rk[2],sd*(.45+(i%2)*.1),.52,-.8+i*.5,i,i,0); });
+    add(BOX(.7,.05,.14),rk[0],0,.45,.1,0,.15,0); add(new T3.TorusGeometry(.2,.04,4,10,Math.PI),rk[0],0,.35,.12,0,.15,0); [-1,1].forEach(sd=>add(BOX(.7,.006,.006),rope,0,.58,.1+sd*.06,0,.15,0));
+    VEH.lizard(k,-.1,.12,.15,.8,'#6a8a5a'); const l=lastG(k); l.position.y=.47; return k.g; },
+  // ===== Scarith =====
+  'corallis:outpost'(M){ const k=kit(M), {add}=k, sand=fm(k,'#eee6cc'), gr=fm(k,'#8a8e94'), g2=fm(k,'#5e6268');   // the beach bunker: an angled pillbox in the dunes, palms, and a siege walker wading ashore
+    shore(k,1.05); add(new T3.CircleGeometry(.95,22,Math.PI*.95,Math.PI*1.1),sand,0,.012,.05,-Math.PI/2);
+    add(BOX(.7,.24,.4),gr,-.3,.12,-.45); add(BOX(.76,.05,.46),g2,-.3,.26,-.45); add(BOX(.5,.05,.01),k.dark,-.3,.16,-.249); add(BOX(.2,.15,.2),gr,-.3,.36,-.5); add(CYL(.012,.012,.25,4),g2,-.15,.38,-.38,0,0,Math.PI/2);
+    palm(k,.45,-.6,.7,.4,1); palm(k,.7,-.35,.6,-.3,2); palm(k,-.85,-.25,.65,.6,3); VEH.crab(k,.35,.35,-.9,.6); add(BOX(.5,.01,.04),fm(k,'#f4f8fb'),.3,.015,.62); return k.g; },
+  'corallis:tower'(M){ const k=kit(M), {add}=k, wh=fm(k,'#e8e4dc'), gr=fm(k,'#8a8e94'), g2=fm(k,'#5e6268');   // the data vault tower: a tall stepped slab on an island, crowned with an antenna ring
+    shore(k,1.05); add(CYL(.6,.65,.04,16),fm(k,'#eee6cc'),0,.02,-.1); add(BOX(.6,.3,.5),gr,0,.15,-.15); add(BOX(.42,.9,.34),wh,0,.75,-.15); add(BOX(.32,.45,.26),gr,0,1.42,-.15);
+    for(let i=0;i<7;i++) add(BOX(.36,.012,.006),k.lit,0,.4+i*.13,.025); add(CYL(.03,.03,.25,6),g2,0,1.77,-.15); add(new T3.TorusGeometry(.32,.025,4,20),g2,0,1.92,-.15,Math.PI/2-.4); add(SPH(.04,6,4),k.red,0,1.95,-.15);
+    palm(k,.5,.3,.55,.3,4); palm(k,-.5,.25,.5,-.4,5); VEH.fighter(k,.65,.55,.45,-.3,.7,'#3a6ab0'); return k.g; },
+  'corallis:lake'(M){ const k=kit(M), {add}=k, sand=fm(k,'#eee6cc');   // the palm shore: a turquoise lagoon, sand bars and palm islets, a carrier pulled up on the beach
+    shore(k,1.05); [[-.45,-.3,.38],[.5,.2,.32],[-.1,.55,.2]].forEach(([x,z,r])=>{ add(CYL(r,r*1.1,.03,14),sand,x,.015,z); });
+    palm(k,-.55,-.35,.6,.5,6); palm(k,-.3,-.25,.5,-.5,7); palm(k,.5,.2,.55,.2,8); palm(k,.65,.1,.45,-.6,9); palm(k,-.1,.55,.35,.9,10);
+    VEH.hauler(k,-.35,.14,-.05,.7,.8,'#3a7a8a'); for(let i=0;i<5;i++) add(BOX(.2,.006,.02),fm(k,'#f4f8fb'),-.8+i*.4,.012,.85-(i%2)*.1,0,.2,0); return k.g; },
+  'corallis:dish:3'(M){ const k=kit(M), {add,hemi}=k, gr=fm(k,'#8a8e94'), g2=fm(k,'#5e6268'), sh=fm(k,'#7ad8ff',{transparent:true,opacity:.22,emissive:lin('#3ab0ff'),emissiveIntensity:.4,depthWrite:false,side:T3.DoubleSide});   // the shield gate: a vast ring in the sky over the planet's shield, the only way in
+    shore(k,1.05); add(hemi(1.0,20),sh,0,0,0,0,0,0,1,.55,1); for(let i=0;i<3;i++){ const a=i/3*Math.PI*2+.5; add(CYL(.04,.07,.9,6),g2,Math.cos(a)*.5,.45,Math.sin(a)*.5); }
+    add(new T3.TorusGeometry(.5,.07,8,26),gr,0,1.05,0,Math.PI/2-.35); add(new T3.TorusGeometry(.42,.015,4,26),glowM(k,'#7ad8ff',1.4),0,1.05,0,Math.PI/2-.35); for(let i=0;i<8;i++){ const a=i/8*Math.PI*2; add(BOX(.08,.08,.12),g2,Math.cos(a)*.5,1.05+Math.sin(a)*.5*Math.sin(.35),Math.sin(a)*.5*Math.cos(.35)); }
+    VEH.cruiser(k,-.2,1.55,-.3,.3,.8); return k.g; },
+  'corallis:hangar'(M){ const k=kit(M), {add}=k, gr=fm(k,'#8a8e94'), g2=fm(k,'#5e6268'), sand=fm(k,'#eee6cc');   // landing pad nine: a round pad on a causeway over the lagoon, a carrier set down, the tower watching
+    shore(k,1.05); add(BOX(.25,.05,1.0),g2,.0,.1,.6); add(CYL(.55,.55,.06,18),gr,0,.14,-.1); add(new T3.RingGeometry(.4,.46,18),fm(k,'#e8d84a'),0,.172,-.1,-Math.PI/2); for(let i=0;i<6;i++){ const a=i/6*Math.PI*2; add(CYL(.03,.03,.14,5),g2,Math.cos(a)*.45,.07,-.1+Math.sin(a)*.45); }
+    for(let i=0;i<9;i++){ add(BOX(.03,.006,.08),fm(k,'#f4f4f0'),-.06+(i%3)*.06,.175,-.18+Math.floor(i/3)*.08); } VEH.hauler(k,0,.3,-.1,.4,1.2,'#7a725e');
+    add(BOX(.2,.6,.2),gr,.75,.3,-.55); add(BOX(.28,.12,.28),g2,.75,.66,-.55); add(BOX(.26,.04,.01),k.lit,.75,.67,-.41); palm(k,-.75,-.5,.5,.4,11); return k.g; },
+  'corallis:dish:5'(M){ const k=kit(M), {add}=k, gr=fm(k,'#8a8e94'), g2=fm(k,'#5e6268'), sand=fm(k,'#eee6cc');   // the comms dish: a great dish on a coastal platform, aimed at the fleet overhead
+    shore(k,1.05); add(CYL(.75,.8,.05,16),sand,0,.02,-.15); add(BOX(.7,.2,.6),gr,0,.12,-.25); add(CYL(.1,.14,.4,8),g2,0,.42,-.25);
+    add(new T3.SphereGeometry(.9,18,6,0,Math.PI*2,0,.7),fm(k,'#dcdcd6',{side:T3.DoubleSide}),0,1.5,-.2,Math.PI-.75,0,0); add(CYL(.012,.02,.7,5),g2,0,1.05,.1,-.75,0,0); add(SPH(.045,6,4),k.red,0,1.32,.35);
+    for(let i=0;i<4;i++) add(BOX(.12,.04,.01),k.lit,-.2+i*.13,.15,.051); palm(k,.7,.35,.5,.3,12); palm(k,-.7,.4,.55,-.3,13); return k.g; },
+  // ===== Felusia =====
+  'sporevale:tree'(M){ const k=kit(M), caps=[fm(k,'#e0a8d8'),fm(k,'#a868a0'),fm(k,'#d87ab8'),fm(k,'#8a5ac8')], stem=fm(k,'#f0e0e8'), gill=fm(k,'#9affe6',{emissive:lin('#4affd0'),emissiveIntensity:1});   // the giant mushroom grove
+    [[0,-.3,1.3,.5],[-.6,-.5,.95,.38],[.6,-.45,1.05,.42],[-.4,.25,.6,.28],[.45,.3,.7,.3],[-.85,.0,.45,.2],[.85,0,.4,.18],[.1,.55,.35,.16]].forEach(([x,z,h,r],i)=>shroom(k,x,z,h,r,caps[i%4],stem,gill));
+    for(let i=0;i<10;i++) k.add(SPH(.015,4,3),gill,Math.cos(i*1.9)*.7,.4+(i%4)*.2,Math.sin(i*1.9)*.5); return k.g; },
+  'sporevale:lake'(M){ const k=kit(M), {add}=k, bulb=[fm(k,'#e07ab8'),fm(k,'#f0c04a'),fm(k,'#8a5ac8')], stem=fm(k,'#5a8a6a'), glow=fm(k,'#9affe6',{emissive:lin('#4affd0'),emissiveIntensity:1.2});   // the spore swamp: teal water, giant bulb flowers on tall stems and spores drifting up
+    add(new T3.CircleGeometry(1.02,24),fm(k,'#2a8a80',{roughness:.1}),0,.01,0,-Math.PI/2); add(new T3.RingGeometry(.98,1.06,24),fm(k,'#5e3a5a'),0,.011,0,-Math.PI/2);
+    [[-.5,-.4,.8],[.4,-.55,1.0],[-.1,-.1,.6],[.6,.25,.55],[-.6,.35,.5]].forEach(([x,z,h],i)=>{ add(CYL(.02,.03,h,6),stem,x,h/2,z); const b=add(SPH(.12,10,8),bulb[i%3],x,h+.06,z); b.scale.set(1,1.3,1); for(let j=0;j<4;j++) add(BOX(.18,.01,.08),stem,x+Math.cos(j*1.57+i)*.1,.04+h*.2,z+Math.sin(j*1.57+i)*.1,0,-(j*1.57+i),-.3); });
+    for(let i=0;i<9;i++) add(CYL(.06,.06,.008,8),fm(k,'#4a7a5a'),-.7+i*.18,.014,.7-(i%3)*.15); for(let i=0;i<14;i++) add(SPH(.014,4,3),glow,Math.cos(i*2.3)*.6,.2+(i%5)*.2,Math.sin(i*2.3)*.5); return k.g; },
+  'sporevale:dome'(M){ const k=kit(M), {add}=k, cap=fm(k,'#a868a0'), stem=fm(k,'#f0e0e8'), gill=fm(k,'#9affe6',{emissive:lin('#4affd0'),emissiveIntensity:1}), jar=fm(k,'#9affe6',{emissive:lin('#4affd0'),emissiveIntensity:.7,transparent:true,opacity:.7});   // the healer's hut: a home hollowed out of a mushroom stalk, herb pots and glowing jars outside
+    add(CYL(.38,.45,.55,14),stem,0,.275,-.15); const c=add(k.hemi(.7,14),cap,0,.55,-.15); c.scale.y=.45; add(new T3.TorusGeometry(.69,.018,4,20),gill,0,.56,-.15,Math.PI/2);
+    add(k.half(.11,.05,10),k.dark,0,.0,.28,-Math.PI/2,0,0,1,1.8,1); add(new T3.CircleGeometry(.06,8),k.lit,-.25,.32,.2,0,-.5,0); add(new T3.CircleGeometry(.06,8),k.lit,.25,.32,.2,0,.5,0);
+    [[-.5,.4],[-.35,.55],[.45,.45]].forEach(([x,z],i)=>{ add(CYL(.06,.05,.08,8),fm(k,'#8a5a3a'),x,.04,z); add(SPH(.06,6,5),fm(k,['#5a9a4a','#8ac84a','#4a8a6a'][i]),x,.12,z,0,0,0,1,.7,1); });
+    for(let i=0;i<5;i++) add(CYL(.025,.025,.07,6),jar,.2+i*.07,.035,.5); add(BOX(.42,.02,.08),fm(k,'#7a5a3a'),.34,.08,.5); return k.g; },
+  'sporevale:wreck'(M){ const k=kit(M), {add}=k, caps=[fm(k,'#e0a8d8'),fm(k,'#d87ab8')], stem=fm(k,'#f0e0e8'), gill=fm(k,'#9affe6',{emissive:lin('#4affd0'),emissiveIntensity:1}), soil=fm(k,'#5e3a5a');   // the crashed gunship: a troop carrier nosed into the fungus, its fans torn off, mushrooms already growing on it
+    add(new T3.CircleGeometry(.6,14),soil,-.05,.006,.1,-Math.PI/2); VEH.hauler(k,0,.18,.05,.5,1.7,'#5a7a4a'); const h=lastG(k); h.rotation.z=-.35; h.rotation.x=.25; h.children.slice(-4).forEach(c=>c.visible=false);
+    [[.6,.4,.06],[.75,.2,.1],[-.6,.5,.08]].forEach(([x,z,r],i)=>add(new T3.TorusGeometry(.075*1.7,.018*1.7,5,10),fm(k,'#5a7a4a'),x,.04,z,Math.PI/2-.3,0,i));
+    [[-.35,-.15,.35,.12],[.1,-.3,.45,.15],[.3,-.1,.25,.08],[-.7,-.3,.5,.18]].forEach(([x,z,h,r],i)=>shroom(k,x,z,h,r,caps[i%2],stem,gill)); smoke(k,.3,.35,.1,4,'#8a7a8a'); return k.g; },
+  'sporevale:pit'(M){ const k=kit(M), {add}=k, pet=[fm(k,'#d84a7a'),fm(k,'#a8306a')], tooth=fm(k,'#f4ead8'), vine=fm(k,'#4a7a4a');   // the hungry pit plant: a huge flower mouth opening in the ground, ringed with teeth, tendrils reaching
+    add(new T3.CircleGeometry(.4,16),fm(k,'#1a0a14'),0,.02,.0,-Math.PI/2); add(new T3.TorusGeometry(.42,.08,8,18),pet[1],0,.05,0,Math.PI/2);
+    for(let i=0;i<9;i++){ const a=i/9*Math.PI*2; add(SPH(.28,8,6),pet[i%2],Math.cos(a)*.62,.05,Math.sin(a)*.62,0,-a,0,1.3,.25,.65); }
+    for(let i=0;i<14;i++){ const a=i/14*Math.PI*2; add(CONE(.03,.12,4),tooth,Math.cos(a)*.36,.09,Math.sin(a)*.36,-Math.sin(a)*1.1,0,Math.cos(a)*1.1); }
+    [0,1.7,3.4,5].forEach((a,i)=>{ const pts=[0,.3,.6,1].map(t=>new T3.Vector3(Math.cos(a)*(.4+t*.55),.05+Math.sin(t*Math.PI)*.35,Math.sin(a)*(.4+t*.55)+Math.sin(t*4+i)*.06)); k.g.add(new T3.Mesh(new T3.TubeGeometry(new T3.CatmullRomCurve3(pts),12,.025,5,false),vine)); });
+    glowAt(k,'#ff4a8a',.6,.35,0,.06,0); return k.g; },
+  'sporevale:crystal'(M){ const k=kit(M), {add}=k, rk=[fm(k,'#5e3a5a'),fm(k,'#4a2e48'),fm(k,'#7a4a72')], cr=fm(k,'#9affe6',{emissive:lin('#3affd0'),emissiveIntensity:.9,roughness:.15});   // the glow crystal cave: a purple rock mouth spilling teal crystals
+    k.g.add(LM3.cave(M)); [[-.3,.62,.2],[.25,.68,.25],[0,.78,.3],[-.5,.75,.18],[.48,.8,.2],[.1,.9,.15]].forEach(([x,z,h],i)=>add(new T3.OctahedronGeometry(.08,0),cr,x,h*.6,z,i*.4,i,(i%2-.5)*.6,1,h*8,1));
+    for(let i=0;i<5;i++) add(new T3.OctahedronGeometry(.05,0),cr,-.15+i*.08,.1,.45,0,i,0,1,2.5,1); glowAt(k,'#3affd0',.8,.5,0,.15,.55); return k.g; },
+  // ===== Jedhar =====
+  'saintsrest:palace'(M){ const k=kit(M), {add}=k, st=fm(k,'#efe6d4'), st2=fm(k,'#c2b59a'), dk=fm(k,'#857a64');   // the holy city gate: thick walls, a great arched gate, and a warship hanging over the city like a storm
+    add(BOX(2.1,.45,.3),st,0,.225,-.3); add(BOX(2.12,.05,.34),st2,0,.47,-.3); for(let i=0;i<10;i++) add(BOX(.1,.06,.06),st2,-.95+i*.21,.52,-.16);
+    [-1,1].forEach(sd=>{ add(BOX(.36,.7,.36),st,sd*.32,.35,-.25); add(BOX(.38,.05,.38),st2,sd*.32,.72,-.25); }); add(k.half(.18,.32,12),k.dark,0,.0,-.12,-Math.PI/2,0,0,1,1.5,1); add(BOX(.28,.06,.02),dk,0,.4,-.08);
+    for(let i=0;i<5;i++){ const x=-.7+i*.35; add(BOX(.2,.2+(i%3)*.08,.2),st2,x,.1+(i%3)*.04,-.75); const d=add(k.hemi(.09,8),st,x,.2+(i%3)*.08,-.75); }
+    VEH.cruiser(k,.1,1.35,-.35,.25,1.6); add(new T3.CircleGeometry(.6,16),fm(k,'#000000',{transparent:true,opacity:.18,depthWrite:false}),.1,.012,-.2,-Math.PI/2); return k.g; },
+  'saintsrest:temple'(M){ const k=kit(M), {add,hemi}=k, st=fm(k,'#efe6d4'), st2=fm(k,'#c2b59a'), cr=fm(k,'#bfe8ff',{emissive:lin('#6ac8ff'),emissiveIntensity:1.1});   // the temple of whispers: a domed shrine and one needle spire, the holy crystal glowing in its open heart
+    add(BOX(1.3,.1,1.1),st2,0,.05,-.15); add(CYL(.42,.46,.36,12),st,0,.28,-.2); const d=add(hemi(.44,14),st,0,.46,-.2); d.scale.y=.75; add(CONE(.08,.9,6),st,0,1.2,-.2); add(SPH(.03,5,4),cr,0,1.66,-.2);
+    add(k.half(.12,.08,10),k.dark,0,.1,.25,-Math.PI/2,0,0,1,1.6,1); add(new T3.OctahedronGeometry(.06,0),cr,0,.2,.27,0,0,0,1,1.6,1); glowAt(k,'#6ac8ff',.5,.6,0,.2,.32);
+    for(let i=0;i<6;i++){ const a=i/6*Math.PI+Math.PI; add(CYL(.03,.035,.4,6),st,Math.cos(a)*.62*-1,.25,-.2+Math.sin(a)*-.45); }
+    for(let i=0;i<4;i++) add(BOX(.08,.02,.02),fm(k,'#8a3a2a'),-.45+i*.3,.12,.42); return k.g; },
+  'saintsrest:cantina'(M){ const k=kit(M), {add}=k, st=[fm(k,'#efe6d4'),fm(k,'#ddd0b8'),fm(k,'#c2b59a')], cloth=[fm(k,'#b85a3a',{side:T3.DoubleSide}),fm(k,'#3a7a8a',{side:T3.DoubleSide}),fm(k,'#d8b45a',{side:T3.DoubleSide})];   // the market alley: a crooked lane between stone houses, cloth shades strung overhead, stalls and lanterns
+    [-1,1].forEach(sd=>{ for(let i=0;i<4;i++){ const h=.35+((i+(sd>0?2:0))%3)*.12; add(BOX(.42,h,.42),st[(i+(sd>0?1:0))%3],sd*(.46+(i%2)*.06),h/2,-.75+i*.48); add(BOX(.08,.12,.01),k.dark,sd*.25,.06,-.75+i*.48,0,Math.PI/2,0); } });
+    for(let i=0;i<4;i++) add(BOX(.5,.006,.3),cloth[i%3],0,.42-(i%2)*.04,-.7+i*.45,0,0,(i%2-.5)*.15);
+    for(let i=0;i<3;i++){ const z=-.5+i*.5, x=(i%2?.15:-.15); add(BOX(.16,.08,.12),fm(k,'#7a5a3a'),x,.04,z); add(SPH(.03,5,4),fm(k,['#d84a2a','#e8c84a','#6aa84a'][i]),x,.1,z); }
+    for(let i=0;i<5;i++){ add(SPH(.025,6,4),fm(k,'#ffb84a',{emissive:lin('#ff9a3a'),emissiveIntensity:1.5}),(i%2?.2:-.2),.36,-.85+i*.42); } return k.g; },
+  'saintsrest:pit'(M){ const k=kit(M), {add}=k, rk=[fm(k,'#efe6d4'),fm(k,'#c2b59a'),fm(k,'#857a64')], mt=fm(k,'#6a6458'), cr=fm(k,'#bfe8ff',{emissive:lin('#6ac8ff'),emissiveIntensity:1.1});   // the crystal mine: a terraced open pit, ore carts on rails and a crane lifting out the glowing crystals
+    for(let i=0;i<4;i++) add(new T3.CylinderGeometry(.95-i*.2,.95-i*.2,.08,20,1,true),fm(k,['#efe6d4','#ddd0b8','#c2b59a','#a89a80'][i],{side:T3.DoubleSide}),0,-i*.08,0);
+    for(let i=0;i<4;i++) add(new T3.RingGeometry(.75-i*.2,.95-i*.2,20),rk[i%3],0,.04-i*.08,0,-Math.PI/2); add(new T3.CircleGeometry(.35,16),fm(k,'#5a5244'),0,-.27,0,-Math.PI/2);
+    for(let i=0;i<6;i++) add(new T3.OctahedronGeometry(.05,0),cr,Math.cos(i)*.2,-.2,Math.sin(i)*.2,0,i,0,1,2,1); glowAt(k,'#6ac8ff',.6,.5,0,-.15,0);
+    add(BOX(1.0,.012,.06),mt,.35,.05,.75,0,.3,0); for(let i=0;i<2;i++){ add(BOX(.12,.08,.08),mt,.1+i*.3,.1,.83-i*.1,0,.3,0); add(new T3.OctahedronGeometry(.03,0),cr,.1+i*.3,.16,.83-i*.1); }
+    add(CYL(.03,.04,.9,5),mt,-.75,.45,-.55); rod(k.g,mt,-.75,.88,-.55,-.2,.75,-.2,.015); add(CYL(.004,.004,.4,3),mt,-.2,.55,-.2); add(BOX(.08,.06,.08),mt,-.2,.33,-.2); return k.g; },
+  'saintsrest:cave'(M){ const k=kit(M), {add}=k, rk=[fm(k,'#c2b59a'),fm(k,'#a89a80'),fm(k,'#857a64')], gr=fm(k,'#6a6458');   // the rebel hideout: a catacomb door in the rocks, sentries' cover, crates and the rebels' banner
+    [[-.4,-.45,.45],[.35,-.5,.5],[0,-.75,.45],[-.8,-.25,.3],[.8,-.3,.3]].forEach(([x,z,r],i)=>add(new T3.DodecahedronGeometry(r,0),rk[i%3],x,r*.6,z,i,i,0,1,.9,1));
+    add(BOX(.36,.4,.06),rk[0],0,.2,-.05); add(k.half(.12,.08,10),k.dark,0,.0,-.0,-Math.PI/2,0,0,1,2.2,1); add(BOX(.06,.18,.01),fm(k,'#b85a3a'),.25,.3,-.01);
+    [[-.45,.3],[-.3,.45],[.5,.35]].forEach(([x,z],i)=>add(BOX(.14,.12,.14),fm(k,'#7a6a4a'),x,.06+(i==1?.12:0),z,0,i,0)); add(BOX(.5,.1,.06),rk[1],.0,.05,.5);
+    add(CYL(.06,.08,.1,8),gr,.6,.05,.0); add(CYL(.012,.012,.2,4),gr,.66,.12,.04,0,-.6,Math.PI/2); glowAt(k,'#ffb84a',.35,.5,-.12,.12,.05); return k.g; },
+  'saintsrest:tower'(M){ const k=kit(M), {add}=k, st=fm(k,'#d8ccb4'), st2=fm(k,'#b4a88e'), sand=fm(k,'#efe6d4');   // the fallen statue: a colossal hooded pilgrim toppled into the sand, its head rolled away
+    add(new T3.CylinderGeometry(.28,.36,1.3,10),st,-.15,.2,-.05,0,.3,Math.PI/2-.08); add(BOX(.18,.3,.5),st2,.55,.14,-.15,0,.3,0);
+    const hd=sub(k,-.75,0,.35,.8,1); hd(SPH(.22,10,8),st,0,.2,0); hd(new T3.SphereGeometry(.26,10,8,0,Math.PI*2,0,Math.PI*.6),st2,-.02,.22,0,0,0,-.5); hd(new T3.CircleGeometry(.12,10),k.dark,.18,.2,0,0,Math.PI/2,0);
+    add(new T3.SphereGeometry(.6,10,4,0,Math.PI*2,0,Math.PI/2),sand,-.1,0,-.05,0,.3,0,1.5,.2,.8); add(BOX(.3,.5,.3),st2,.75,.25,-.55,0,.4,.15); add(CYL(.08,.1,.5,8),st,.1,.08,.5,0,1.2,Math.PI/2); return k.g; },
+  // ===== Dathomar =====
+  'crimsonmoor:cave'(M){ const k=kit(M), {add}=k, wisp=fm(k,'#9affa0',{emissive:lin('#5aff7a'),emissiveIntensity:1.4,transparent:true,opacity:.8});   // the spirit cave: a red-rock mouth breathing mist, green spirit lights drifting out of it
+    k.g.add(LM3.cave(M,{id:'crimsonmoor'})); for(let i=0;i<6;i++){ const x=-.3+i*.12, y=.15+(i%3)*.12, z=.6+(i%2)*.15; add(SPH(.03,6,4),wisp,x,y,z); glowAt(k,'#5aff7a',.25,.45,x,y,z); }
+    mistAt(k,0,.12,.7,1.0); mistAt(k,-.3,.25,.4,.7); return k.g; },
+  'crimsonmoor:arena'(M){ const k=kit(M), {add}=k, wood=fm(k,'#4a2a20'), bone=fm(k,'#e8dcc4'), dirt=fm(k,'#5a2a20');   // the beast pen: a stockade of stakes and bone, and the brute pacing inside
+    add(new T3.CircleGeometry(.85,20),dirt,0,.004,0,-Math.PI/2); for(let i=0;i<26;i++){ const a=i/26*Math.PI*2, h=.4+(i%3)*.08; add(CYL(.03,.035,h,5),i%5?wood:bone,Math.cos(a)*.85,h/2,Math.sin(a)*.85); add(CONE(.03,.07,5),i%5?wood:bone,Math.cos(a)*.85,h+.035,Math.sin(a)*.85); }
+    add(new T3.TorusGeometry(.85,.012,4,26),wood,0,.28,0,Math.PI/2); add(BOX(.3,.36,.04),wood,0,.18,.84); VEH.brute(k,0,-.05,.5,1.5,'#6a2a24');
+    for(let i=0;i<4;i++) add(CYL(.012,.012,.16,4),bone,-.4+i*.1,.012,.35+(i%2)*.1,0,i,Math.PI/2); add(SPH(.05,6,5),bone,.4,.04,.35,0,0,0,1.2,.8,1); return k.g; },
+  'crimsonmoor:lake'(M){ const k=kit(M), {add}=k, bark=fm(k,'#2a1412'), moss=fm(k,'#5a2a24'), st=fm(k,'#4a2a26'), leaf=[fm(k,'#7a2a24'),fm(k,'#5a1a18')];   // the swamp altar: dark red water, a stone altar on a little island lit by candles, dead trees leaning in
+    add(new T3.CircleGeometry(1.02,22),fm(k,'#3a1010',{roughness:.1}),0,.01,0,-Math.PI/2); add(CYL(.32,.36,.06,12),st,0,.03,0);
+    add(BOX(.3,.12,.18),st,0,.12,0); add(BOX(.34,.03,.22),fm(k,'#6a3a34'),0,.19,0); add(new T3.TorusGeometry(.08,.012,4,10),glowM(k,'#ff6a5a',1.4),0,.21,0,Math.PI/2);
+    for(let i=0;i<7;i++){ const a=i/7*Math.PI*2; add(CYL(.012,.012,.06,5),fm(k,'#efe6d4'),Math.cos(a)*.26,.09,Math.sin(a)*.26); add(SPH(.012,4,3),glowM(k,'#ffb84a',2.5),Math.cos(a)*.26,.13,Math.sin(a)*.26); }
+    [[-.7,-.4,.8,5],[.7,-.45,.9,7],[-.6,.5,.6,9]].forEach(([x,z,h,sd])=>{ gnarl(k,x,z,h,.08,bark,sd,moss); }); mistAt(k,0,.2,.3,1.1); glowAt(k,'#ff6a3a',.5,.4,0,.2,0); return k.g; },
+  // ===== Nabura =====
+  'lumera:factory'(M){ const k=kit(M), {add}=k, st=fm(k,'#d8d0bc'), mt=fm(k,'#6a6e74'), dk=fm(k,'#2a2c30'), beam=fm(k,'#ff3a2a',{emissive:lin('#ff2a1a'),emissiveIntensity:1.4,transparent:true,opacity:.55,depthWrite:false});   // the generator hall: a deep round shaft crossed by catwalks, and a corridor of red energy gates cycling on and off
+    add(new T3.CylinderGeometry(.6,.6,.12,20,1,true),st,-.25,.06,-.2); add(new T3.RingGeometry(.6,.72,20),st,-.25,.12,-.2,-Math.PI/2); add(new T3.CircleGeometry(.6,20),dk,-.25,-.3,-.2,-Math.PI/2); add(new T3.CylinderGeometry(.6,.6,.42,20,1,true),fm(k,'#5a5650',{side:T3.BackSide}),-.25,-.09,-.2);
+    [[0,.1],[Math.PI/2,.0],[Math.PI/4,-.12]].forEach(([a,y])=>add(BOX(1.2,.025,.08),mt,-.25,y,-.2,0,a,0)); add(CYL(.08,.08,.3,10),glowM(k,'#ffd27a',.9),-.25,-.15,-.2);
+    add(BOX(.6,.02,1.0),st,.6,.01,.15); [-1,1].forEach(sd=>add(BOX(.04,.35,1.0),st,.6+sd*.3,.175,.15)); for(let i=0;i<4;i++){ add(BOX(.56,.3,.01),beam,.6,.17,-.25+i*.25); [-1,1].forEach(sd=>add(BOX(.04,.32,.04),mt,.6+sd*.28,.16,-.25+i*.25)); }
+    glowAt(k,'#ff3a2a',.7,.3,.6,.2,.15); return k.g; },
+  // ===== Crayth =====
+  'vermillia:cave'(M){ const k=kit(M), {add}=k, rk=[fm(k,'#cfcac2'),fm(k,'#8a8178'),fm(k,'#f6f4f0')], wood=fm(k,'#6a4a2e'), mt=fm(k,'#6a6e74');   // the old rebel mine: a timbered tunnel mouth in the white ridge, rails running out over red-scarred salt
+    salt(k,1.05); add(BOX(2.1,.6,.5),rk[0],0,.3,-.7); for(let i=0;i<6;i++) add(new T3.DodecahedronGeometry(.25+(i%2)*.06,0),rk[i%3],-1+i*.4,.62,-.7,i,i,0,1,.5,1);
+    add(BOX(.42,.36,.04),k.dark,0,.18,-.44); [-.2,.2].forEach(x=>add(BOX(.05,.4,.06),wood,x,.2,-.42)); add(BOX(.5,.06,.07),wood,0,.4,-.42);
+    [-.05,.05].forEach(x=>add(BOX(.012,.01,1.2),mt,x,.012,.15)); for(let i=0;i<8;i++) add(BOX(.16,.008,.02),wood,0,.008,-.35+i*.14); add(BOX(.12,.09,.16),mt,0,.06,.35); add(new T3.OctahedronGeometry(.04,0),fm(k,'#e0473a'),0,.13,.35);
+    scar(k,.0,.6,.6,1.57,.14); [[-.3,.1],[.3,.2]].forEach(([x,z])=>{ add(CYL(.01,.01,.3,4),wood,x,.15,z-.3); glowAt(k,'#ffd27a',.25,.6,x,.3,z-.3); }); return k.g; },
+  'vermillia:pit'(M){ const k=kit(M), {add}=k, wh=fm(k,'#f6f4f0'), red=fm(k,'#a8342a'), dk=fm(k,'#5a1a14');   // the salt flat trench: a long cut through the white crust, the red ground beneath, and skimmers trailing red dust as they race at the line
+    salt(k,1.05); add(BOX(2.0,.012,.3),dk,0,.006,-.2); [-1,1].forEach(sd=>add(BOX(2.0,.1,.05),wh,0,.05,-.2+sd*.17)); for(let i=0;i<6;i++) add(BOX(.12,.06,.06),fm(k,'#8a8e94'),-.8+i*.32,.1,-.38);
+    [[-.4,.35,-.2],[.15,.5,-.15],[.6,.3,-.25]].forEach(([x,z,a])=>{ VEH.skimmer(k,x,.1,z,Math.PI/2+a,1.1); for(let i=1;i<5;i++) add(BOX(.1,.006,.04+i*.01),red,x+Math.sin(a)*i*.12,.01,z+.12*i,0,a,0); });
+    scar(k,-.5,-.6,.8,.2,.03); return k.g; },
+  'vermillia:dome'(M){ const k=kit(M), {add}=k, rk=[fm(k,'#cfcac2'),fm(k,'#f6f4f0'),fm(k,'#8a8178')], cr=fm(k,'#e0473a',{emissive:lin('#c02a1a'),emissiveIntensity:.5,roughness:.2});   // the glass fox burrow: a crusted mound full of holes, and the crystal foxes darting out of it
+    salt(k,1.05); add(k.hemi(.55,12),rk[0],0,0,-.2,0,0,0,1.2,.55,1); for(let i=0;i<5;i++){ const a=-.6+i*.3; add(new T3.CircleGeometry(.07,8),k.dark,Math.sin(a)*.6,.1+(i%2)*.06,-.2+Math.cos(a)*.48,-.3,a,0); }
+    for(let i=0;i<8;i++) add(new T3.OctahedronGeometry(.04,0),cr,Math.cos(i*.8)*.4,.25+(i%3)*.05,-.25+Math.sin(i*.8)*.3,0,i,0,1,2,1);
+    VEH.fox(k,-.4,.4,.5,1.4); VEH.fox(k,.3,.5,-.3,1.3); VEH.fox(k,.65,.15,-1.2,1.2); VEH.fox(k,-.05,.7,.2,1.1); [[-.4,.4],[.3,.5]].forEach(([x,z])=>scar(k,x-.2,z-.05,.3,0,.04)); return k.g; },
+  'vermillia:outpost'(M){ const k=kit(M), {add,hemi}=k, con=fm(k,'#cfcac2'), dk=fm(k,'#5a5850'), mt=fm(k,'#6a6e74'), bag=fm(k,'#b4aa90');   // the command bunker: a low concrete blockhouse, a radar dish and the big gun in its pit
+    salt(k,1.05); add(BOX(.9,.25,.5),con,-.25,.125,-.4); add(BOX(.94,.04,.54),dk,-.25,.27,-.4); add(BOX(.6,.06,.01),k.lit,-.25,.16,-.149); add(BOX(.16,.18,.01),k.dark,.1,.09,-.149);
+    add(CYL(.03,.05,.3,6),mt,-.55,.42,-.5); add(new T3.SphereGeometry(.22,12,5,0,Math.PI*2,0,.8),fm(k,'#e8e4dc',{side:T3.DoubleSide}),-.55,.72,-.45,Math.PI-.6,0,0);
+    add(new T3.RingGeometry(.22,.3,14),bag,.5,.03,.25,-Math.PI/2); add(new T3.TorusGeometry(.26,.05,4,14),bag,.5,.04,.25,Math.PI/2); add(CYL(.12,.14,.12,10),mt,.5,.08,.25); add(CYL(.035,.04,.6,8),dk,.5,.2,-.02,-1.2,0,0);
+    for(let i=0;i<6;i++) add(BOX(.18,.06,.08),bag,-.8+i*.2,.03,.25,0,(i%2-.5)*.2,0); return k.g; },
+  'vermillia:bridge'(M){ const k=kit(M), {add}=k, wh=fm(k,'#f6f4f0'), dk=fm(k,'#5a1a14'), bag=fm(k,'#b4aa90'), mt=fm(k,'#6a6e74');   // the trench battle line: sandbagged trenches and guns facing a line of siege walkers across the flats
+    salt(k,1.05); [[-.5,.45,.1],[.35,.5,-.08]].forEach(([x,z,a])=>{ add(BOX(.9,.012,.14),dk,x,.006,z,0,a,0); add(BOX(.92,.07,.05),bag,x,.035,z-.09,0,a,0); });
+    [[-.6,.3],[.55,.35]].forEach(([x,z])=>{ add(CYL(.06,.07,.08,8),mt,x,.04,z); add(CYL(.012,.012,.22,4),mt,x,.1,z-.11,Math.PI/2+.2); });
+    VEH.crab(k,-.5,-.6,-1.57,.6); VEH.crab(k,.1,-.75,-1.57,.7); VEH.crab(k,.7,-.55,-1.57,.55); for(let i=0;i<3;i++) add(BOX(.04,.006,.3),fm(k,'#a8342a'),-.5+i*.6,.008,-.3); return k.g; },
+  'vermillia:factory'(M){ const k=kit(M), {add}=k, rk=[fm(k,'#cfcac2'),fm(k,'#8a8178'),fm(k,'#f6f4f0')], door=fm(k,'#6a6e74',{metalness:.5,roughness:.4}), dk=fm(k,'#3a3c42'), hot=fm(k,'#ff6a2a',{emissive:lin('#ff4a0a'),emissiveIntensity:1.2});   // the giant blast door: a vast armoured slab in the mountain face, cracked open a hand's width, a glowing scorch where the siege gun hit
+    salt(k,1.05); add(BOX(2.2,1.1,.5),rk[0],0,.55,-.75); for(let i=0;i<6;i++) add(new T3.DodecahedronGeometry(.3,0),rk[i%3],-1+i*.4,1.1,-.75,i,i,0,1,.5,1);
+    add(BOX(1.1,.85,.06),dk,0,.43,-.49); [-1,1].forEach(sd=>{ add(BOX(.52,.8,.06),door,sd*.28,.4,-.46); for(let i=0;i<4;i++) add(BOX(.46,.02,.01),dk,sd*.28,.12+i*.18,-.428); }); add(BOX(.04,.8,.02),k.dark,0,.4,-.45);
+    add(new T3.CircleGeometry(.12,10),hot,.12,.5,-.426); glowAt(k,'#ff5a14',.5,.6,.12,.5,-.4); add(new T3.RingGeometry(.12,.2,10),fm(k,'#2a2624'),.12,.5,-.427);
+    VEH.crab(k,.1,.45,1.57,.6); add(CYL(.05,.06,.7,8),dk,.1,.55,.05,-1.4,0,0); scar(k,.1,.2,.5,1.57,.1); return k.g; },
+  // ===== The Dread Star =====
+  'ironmoon:palace'(M){ const k=kit(M), {add}=k, mt=fm(k,'#3a3c42',{metalness:.4,roughness:.4}), dk=fm(k,'#1a1c22'), floor=fm(k,'#5a5c64',{metalness:.5,roughness:.3}), win=fm(k,'#0a0e1a',{emissive:lin('#2a3a6a'),emissiveIntensity:.6});   // the dark throne room: a stepped dais, the throne, and one vast hexagonal viewport onto the stars and the fleet
+    add(BOX(1.9,.04,1.3),floor,0,.02,-.1); add(BOX(1.9,1.1,.08),fm(k,'#6c6e76',{metalness:.4,roughness:.4}),0,.55,-.75); add(CYL(.48,.48,.03,6),win,0,.62,-.7,Math.PI/2,0,Math.PI/6); add(new T3.TorusGeometry(.48,.04,4,6),dk,0,.62,-.69,0,0,Math.PI/6);
+    for(let i=0;i<3;i++) add(BOX(.04,.9,.02),dk,-.24+i*.24,.62,-.685); for(let i=0;i<14;i++) add(SPH(.006,3,2),fm(k,'#ffffff',{emissive:lin('#ffffff'),emissiveIntensity:1}),Math.cos(i*2.3)*.35,.62+Math.sin(i*1.7)*.3,-.66);
+    for(let i=0;i<3;i++) add(BOX(.9-i*.2,.08,.5-i*.1),i%2?dk:mt,0,.08+i*.08,-.35-i*.05); add(BOX(.2,.08,.18),dk,0,.32,-.5); add(BOX(.2,.24,.04),dk,0,.44,-.58); [-1,1].forEach(sd=>add(BOX(.03,.1,.16),dk,sd*.1,.4,-.5));
+    add(BOX(.3,.008,.9),fm(k,'#3a2a2a'),0,.044,.25); [-1,1].forEach(sd=>{ add(new T3.CircleGeometry(.25,16),fm(k,'#050608'),sd*.6,.045,.25,-Math.PI/2); add(BOX(.04,.04,.9),k.red,sd*.18,.05,.25); }); return k.g; },
+  'ironmoon:dish'(M){ const k=kit(M), {add}=k, mt=fm(k,'#6c6e76',{metalness:.4,roughness:.4}), dk=fm(k,'#3a3c42'), gn=fm(k,'#9affa0',{emissive:lin('#5aff7a'),emissiveIntensity:1.6});   // the superlaser core: a sunken dish in the station plating, eight focus lenses and the green spark charging at its heart
+    hull(k,1.05); add(new T3.SphereGeometry(.85,24,8,0,Math.PI*2,0,.8),fm(k,'#8a8c94',{side:T3.DoubleSide,metalness:.4,roughness:.35}),0,.62,0,Math.PI,0,0,1,.55,1);
+    for(let i=0;i<3;i++) add(new T3.TorusGeometry(.25+i*.18,.012,4,24),dk,0,.205+i*.03,0,Math.PI/2);
+    for(let i=0;i<8;i++){ const a=i/8*Math.PI*2; add(CYL(.04,.05,.06,8),gn,Math.cos(a)*.4,.22,Math.sin(a)*.4); rod(k.g,fm(k,'#9affa0',{emissive:lin('#5aff7a'),emissiveIntensity:1.2,transparent:true,opacity:.5,depthWrite:false}),Math.cos(a)*.4,.25,Math.sin(a)*.4,0,.55,0,.008); }
+    add(SPH(.07,8,6),gn,0,.55,0); glowAt(k,'#5aff7a',.9,.7,0,.55,0); return k.g; },
+  'ironmoon:bridge'(M){ const k=kit(M), {add}=k, mt=fm(k,'#6c6e76',{metalness:.3,roughness:.5}), dk=fm(k,'#2a2c32'), lt=fm(k,'#a8aab2');   // the trench run: a deep channel in the plating, gun towers on the rim, a fighter racing down it with interceptors on its tail
+    [-1,1].forEach(sd=>{ add(BOX(.8,.4,2.1),mt,sd*.62,.2,0); for(let i=0;i<7;i++) add(BOX(.15+(i%3)*.08,.04+(i%2)*.05,.18),i%2?lt:dk,sd*(.45+(i%3)*.12),.42+(i%2)*.025,-.9+i*.3); for(let i=0;i<5;i++) add(BOX(.006,.3,.12),dk,sd*.22,.2,-.8+i*.4); });
+    add(BOX(.44,.01,2.1),dk,0,.005,0); [[-.4,-.5],[.4,.1],[-.4,.6]].forEach(([x,z])=>{ add(CYL(.05,.06,.12,8),lt,x,.46,z); add(CYL(.008,.008,.14,4),dk,x+(x>0?-.06:.06),.5,z,0,0,Math.PI/2); });
+    VEH.fighter(k,0,.15,.35,-Math.PI/2,.6); VEH.dart(k,0,.17,-.2,-Math.PI/2,.55); VEH.dart(k,.08,.19,-.45,-Math.PI/2,.5); add(BOX(.006,.006,.25),k.red,0,.16,.1); return k.g; },
+  'ironmoon:outpost'(M){ const k=kit(M), {add}=k, wh=fm(k,'#c8cad0'), mt=fm(k,'#6c6e76'), dk=fm(k,'#2a2c32');   // the detention block: a cutaway of the cell corridor, door after door, the guard post desk and its consoles
+    add(BOX(1.9,.04,1.0),fm(k,'#3a3c42'),0,.02,-.15); add(BOX(1.9,.5,.06),wh,0,.27,-.62); add(new T3.CylinderGeometry(.95,.95,.06,20,1,false,Math.PI*.5,Math.PI),wh,0,.52,-.15,0,0,0,1,1,.5);
+    for(let i=0;i<7;i++){ const x=-.78+i*.26; add(BOX(.2,.32,.01),mt,x,.2,-.585); add(BOX(.16,.02,.012),k.red,x,.32,-.58); add(BOX(.03,.32,.02),dk,x+.13,.2,-.58); }
+    for(let i=0;i<10;i++) add(BOX(.006,.5,.006),dk,-.85+i*.19,.27,.33); add(BOX(.5,.12,.18),dk,.0,.08,.05); add(BOX(.46,.04,.14),glowM(k,'#7ad0ff',1),0,.15,.05,-.4,0,0);
+    for(let i=0;i<3;i++) add(BOX(.08,.05,.01),glowM(k,['#ff5a3a','#7aff9a','#ffd24a'][i],1.6),-.15+i*.15,.09,.141); return k.g; },
+  'ironmoon:pit'(M){ const k=kit(M), {add}=k, mt=fm(k,'#5a5c54',{metalness:.3,roughness:.6}), dk=fm(k,'#2a2c28'), junk=[fm(k,'#7a6a4a'),fm(k,'#5a6a5a'),fm(k,'#8a8070'),fm(k,'#4a4c56')];   // the trash compactor: a sunken pit of murky water and junk, the walls ribbed and ready to close in
+    hull(k,1.05); add(BOX(1.4,.012,.9),fm(k,'#3a4a3a',{roughness:.1}),0,.012,0); [-1,1].forEach(sd=>{ add(BOX(.12,.45,1.0),mt,sd*.76,.22,0); for(let i=0;i<5;i++) add(BOX(.02,.42,.06),dk,sd*.69,.22,-.4+i*.2); add(BOX(1.4,.45,.06),mt,0,.22,sd*.5); });
+    for(let i=0;i<16;i++){ const x=-.55+(i*.37)%1.1, z=-.35+(i*.23)%.7; add(BOX(.08+(i%3)*.04,.03+(i%2)*.03,.06+(i%4)*.02),junk[i%4],x,.025,z,i,i*1.3,i*.7); }
+    add(CYL(.012,.012,.5,4),junk[2],.1,.04,.1,0,.6,Math.PI/2); add(CYL(.05,.05,.25,8),dk,-.45,.35,-.47,Math.PI/2); return k.g; },
+  'ironmoon:hangar'(M){ const k=kit(M), {add}=k, mt=fm(k,'#6c6e76',{metalness:.3,roughness:.5}), dk=fm(k,'#2a2c32'), lt=fm(k,'#a8aab2'), field=fm(k,'#7ad0ff',{transparent:true,opacity:.25,emissive:lin('#3ab0ff'),emissiveIntensity:.5,depthWrite:false,side:T3.DoubleSide});   // the docking bay: a great hangar mouth sealed by a shimmering field, our ship parked inside under the gantries
+    add(BOX(2.0,.04,1.3),fm(k,'#4a4c54',{metalness:.4,roughness:.35}),0,.02,-.15); add(BOX(2.0,.65,.08),mt,0,.33,-.8); [-1,1].forEach(sd=>add(BOX(.08,.65,1.3),mt,sd*.96,.33,-.15));
+    add(BOX(1.84,.55,.01),field,0,.3,.5); for(let i=0;i<5;i++) add(BOX(1.9,.04,.06),lt,0,.66,-.7+i*.3); for(let i=0;i<6;i++) add(BOX(.2,.02,.01),k.lit,-.75+i*.3,.5,-.755);
+    VEH.ship(k,-.1,.14,-.15,0,.55); VEH.dart(k,.65,.2,-.45,-.4,.8); [[-.75,.25],[.75,.3]].forEach(([x,z])=>add(BOX(.1,.08,.14),dk,x,.06,z)); return k.g; },
+  // ===== Mandavar =====
+  'glassfall:factory'(M){ const k=kit(M), {add}=k, rk=[fm(k,'#4a4c56'),fm(k,'#9a9aa2'),fm(k,'#3a3c44')], steel=fm(k,'#b8bcc4',{metalness:.8,roughness:.25}), fire=fm(k,'#ff6a1a',{emissive:lin('#ff4a0a'),emissiveIntensity:1.3});   // the armorer's forge: a vaulted den under the ruins, the forge glowing, an anvil, and fresh-beaten plates on the rack
+    add(new T3.SphereGeometry(.95,14,7,Math.PI,Math.PI,0,Math.PI/2),fm(k,'#4a4c56',{side:T3.DoubleSide}),0,0,-.35,0,0,0,1.05,.7,.7); add(new T3.CircleGeometry(.75,16,0,Math.PI),rk[2],0,.01,-.15,-Math.PI/2); add(BOX(1.4,.02,.6),rk[2],0,.01,.15);
+    add(BOX(.36,.22,.26),rk[1],-.45,.11,-.2); add(BOX(.26,.04,.18),fire,-.45,.23,-.2); glowAt(k,'#ff5a14',.7,.6,-.45,.3,-.15); add(CYL(.08,.12,.5,8),rk[0],-.45,.48,-.3); smoke(k,-.45,.75,-.3,3,'#6a6a72');
+    add(BOX(.2,.08,.08),steel,.1,.22,.15); add(CYL(.05,.07,.18,6),rk[0],.1,.09,.15); add(CONE(.035,.1,4),steel,.23,.22,.15,0,0,-Math.PI/2);
+    add(BOX(.5,.02,.04),rk[1],.5,.45,-.2); for(let i=0;i<4;i++) add(BOX(.08,.12+(i%2)*.04,.02),steel,.32+i*.12,.36,-.18,0,0,(i%2-.5)*.1); add(SPH(.07,8,6),steel,.62,.12,.35,0,0,0,1,1.1,1); return k.g; },
+  'glassfall:lake'(M){ const k=kit(M), {add}=k, rk=[fm(k,'#4a4c56'),fm(k,'#9a9aa2'),fm(k,'#3a3c44')], wat=fm(k,'#3a6a9a',{emissive:lin('#4a9ad0'),emissiveIntensity:.5,roughness:.05});   // the living waters: a hidden pool under the mines, stairs going down to it, the water glowing faintly blue
+    add(new T3.SphereGeometry(.95,14,7,Math.PI,Math.PI,0,Math.PI/2),fm(k,'#4a4c56',{side:T3.DoubleSide}),0,0,-.4,0,0,0,1.05,.75,.6); add(new T3.CircleGeometry(.5,18),wat,.1,.012,.1,-Math.PI/2); glowAt(k,'#6ac8ff',1.0,.5,.1,.05,.1); add(new T3.RingGeometry(.5,.6,18),rk[1],.1,.014,.1,-Math.PI/2);
+    for(let i=0;i<6;i++) add(BOX(.26,.04,.1),rk[1],-.6,.02+i*.04,.45-i*.1); [[-.4,-.15],[.55,-.2],[.6,.4]].forEach(([x,z],i)=>{ add(CYL(.05,.06,.35-(i%2)*.15,8),rk[1],x,.17-(i%2)*.07,z); }); add(CYL(.05,.06,.3,8),rk[1],.75,.02,.0,0,0,Math.PI/2);
+    for(let i=0;i<5;i++) add(new T3.ConeGeometry(.03,.14,4),rk[2],-.4+i*.2,.55,-.3,Math.PI); return k.g; },
+  'glassfall:crystal'(M){ const k=kit(M), {add}=k, gl=[fm(k,'#3a6a9a',{roughness:.05,metalness:.3}),fm(k,'#4a4c56',{roughness:.05,metalness:.4}),fm(k,'#bfe4ff',{roughness:.05,emissive:lin('#4a9ad0'),emissiveIntensity:.2})];   // the glassed wastes: the ground fused to black glass, shards standing up, cracks still glowing, a broken dome on the horizon
+    add(new T3.CircleGeometry(1.05,22),fm(k,'#2a2c34',{roughness:.05,metalness:.4}),0,.004,0,-Math.PI/2); for(let i=0;i<14;i++){ const a=i*2.4, d=.2+(i%5)*.17; add(new T3.TetrahedronGeometry(.08+(i%3)*.04,0),gl[i%3],Math.cos(a)*d,.05,Math.sin(a)*d,i,i*.7,0,1,1.8,1); }
+    for(let i=0;i<5;i++) add(BOX(.4,.006,.012),glowM(k,'#ff6a3a',1.2),-.3+i*.15,.008,.1-i*.1,0,i*.9,0); const d=add(k.hemi(.35,10),fm(k,'#9a9aa2'),.55,0,-.6); d.scale.y=.7; add(BOX(.3,.4,.3),fm(k,'#2a2c34'),.65,.2,-.5,0,.4,.3);
+    return k.g; },
+  'glassfall:palace'(M){ const k=kit(M), {add}=k, st=fm(k,'#9a9aa2'), dk=fm(k,'#4a4c56'), bl=fm(k,'#3a6a9a'), steel=fm(k,'#b8bcc4',{metalness:.8,roughness:.25});   // the clan throne hall: a broken dome over a round hall, the throne on its dais and the clan banners hanging
+    add(CYL(.85,.85,.04,20),dk,0,.02,-.1); add(new T3.CylinderGeometry(.85,.85,.45,20,1,true,Math.PI*.55,Math.PI*.9),fm(k,'#9a9aa2',{side:T3.DoubleSide}),0,.245,-.1);
+    add(new T3.SphereGeometry(.86,18,6,Math.PI*.6,Math.PI*.5,0,Math.PI/2),fm(k,'#9a9aa2',{side:T3.DoubleSide}),0,.47,-.1,0,0,0,1,.55,1);
+    for(let i=0;i<3;i++) add(CYL(.4-i*.1,.42-i*.1,.06,14),st,0,.06+i*.06,-.55); add(BOX(.18,.3,.14),steel,0,.33,-.6); add(BOX(.2,.06,.18),steel,0,.22,-.55);
+    [-.45,.45].forEach(x=>{ add(BOX(.12,.5,.01),bl,x,.35,-.88+Math.abs(x)*.25); add(BOX(.06,.06,.012),fm(k,'#e8e6e2'),x,.45,-.875+Math.abs(x)*.25); });
+    for(let i=0;i<6;i++) add(new T3.TetrahedronGeometry(.06,0),fm(k,'#3a6a9a',{roughness:.05}),-.5+i*.2,.04,.4-(i%2)*.15,i,i,0); return k.g; },
 };
 // =================== level map (2D): a big painted world the camera scrolls across ===================
 const MW=960, MH=660, GS=3;                                                       // world size in map units; ground pixels per unit
@@ -2261,7 +2910,7 @@ function lmSprite(world,i){
   sun.position.set(-5,9,2); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); Object.assign(sun.shadow.camera,{left:-3.5,right:3.5,top:3.5,bottom:-3.5,near:1,far:30}); sun.shadow.bias=-.0006; rim.position.set(4,3,-4);
   const land=(BIOME[world.id]||{}).land, landC=land?land[land.length>>1][1]:M.d;
   scene.add(new T3.HemisphereLight(lin('#fff4e4'),lin(landC),.85),sun,rim,LMR.ground);
-  const m=(LMW[world.id+':'+type]||LM3[type])(M,world), dr=dress(m,M,world,type,WORLDS.indexOf(world)*97+i*31+7); if(dr) m.add(dr);
+  const m=(LMW[world.id+':'+type+':'+i]||LMW[world.id+':'+type]||LM3[type])(M,world), dr=dress(m,M,world,type,WORLDS.indexOf(world)*97+i*31+7); if(dr) m.add(dr);
   m.traverse(n=>{ if(n.isMesh){ n.castShadow=true; n.receiveShadow=true; } }); scene.add(m); rr.render(scene,LMR.cam);
   const c=canvasOf(LMR.P,LMR.P), cg=c.getContext('2d'); cg.drawImage(rr.domElement,0,0); cg.globalCompositeOperation='source-atop'; cg.globalAlpha=.14; cg.fillStyle=landC; cg.fillRect(0,0,LMR.P,LMR.P); scene.remove(LMR.ground); disposeTree(m); if(sun.shadow.map) sun.shadow.map.dispose();
   return {img:c,ax:(LMR.o.x+1)/2,ay:(1-LMR.o.y)/2,size:150*LMR.F/1.75};
