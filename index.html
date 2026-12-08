@@ -1596,6 +1596,15 @@ const VEH={
     a(BOX(.5,.14,.2),wh,0,.16,0); a(CONE(.1,.18,4),wh,.34,.16,0,0,0,-Math.PI/2,.8,1,1); a(BOX(.06,.05,.16),GLASS(k),.24,.2,0); a(BOX(.12,.16,.02),wh,-.2,.3,0);
     [1,-1].forEach(sz=>{ a(BOX(.34,.02,.36),wh,-.04,.3,sz*.25,sz*-.45,0,0); a(BOX(.08,.022,.36),gr,-.16,.302,sz*.25,sz*-.45,0,0); a(CYL(.012,.012,.1,4),gr,0,.05,sz*.07); });
     a(BOX(.02,.08,.14),glowM(k,'#7ad0ff'),-.26,.16,0); },
+  hunter(k,x,y,z,ry=0,s=1,ac='#4f6656'){ const a=sub(k,x,y,z,ry,s), g1=fm(k,ac), rd=fm(k,'#9a3324'), dk=fm(k,'#30352f'), sc=fm(k,'#262824'), vz=fm(k,'#141c22',{roughness:.15,metalness:.4}), R=Math.PI/8;   // a bounty hunter's gunship, parked standing on its tail: engines and fin blades at the base, cockpit on top
+    a(CYL(.13,.22,.56,8),g1,0,.4,0,0,R,0,1,1,.62); a(CYL(.215,.225,.035,8),rd,0,.2,0,0,R,0,1,1,.62); a(CYL(.15,.15,.025,8),rd,0,.6,0,0,R,0,1,1,.62);
+    a(CYL(.2,.23,.08,8),dk,0,.1,0,0,R,0,1,1,.62); a(BOX(.13,.15,.11),g1,.01,.74,0); a(SPH(.065,8,6),g1,0,.82,0,0,0,0,1,.7,1); a(BOX(.012,.04,.09),vz,.077,.76,0); a(BOX(.012,.02,.12),rd,.077,.7,0);
+    a(CYL(.005,.005,.14,3),dk,-.03,.9,.04); a(BOX(.06,.05,.012),g1,-.09,.72,0);
+    [1,-1].forEach(sz=>{ a(CYL(.06,.075,.08,10),dk,0,.04,sz*.08); a(CYL(.055,.055,.008,10),glowM(k,'#ff8a3a',1.4),0,.003,sz*.08);
+      a(BOX(.2,.34,.04),g1,-.01,.18,sz*.21,-sz*.3,0,0); a(BOX(.2,.05,.045),rd,-.01,.33,sz*.17,-sz*.3,0,0); a(BOX(.07,.02,.07),sc,-.01,.01,sz*.27);
+      a(CYL(.016,.016,.24,5),dk,.27,.17,sz*.065,0,0,Math.PI/2); a(CYL(.026,.026,.06,6),sc,.17,.17,sz*.065,0,0,Math.PI/2); });
+    [[.12,.36,.06,.08,.05],[.1,.5,-.05,.06,.06],[.15,.28,-.03,.05,.04]].forEach(([px,py,pz,h,d])=>a(BOX(.006,h,d),sc,px+.02,py,pz));
+    a(BOX(.22,.012,.11),dk,-.25,.075,0,0,0,.62); a(BOX(.01,.06,.08),glowM(k,'#ffd27a',1.2),-.155,.17,0); },
   hauler(k,x,y,z,ry=0,s=1,ac='#7a5a3a'){ const a=sub(k,x,y,z,ry,s), hl=fm(k,'#c8c2b0'), am=fm(k,ac), dk=fm(k,'#2a2e36');   // troop carrier on four ducted fans
     a(CYL(.11,.11,.5,8),hl,0,0,0,0,0,Math.PI/2); a(SPH(.11,8,6),hl,.25,0,0,0,0,0,1.2,1,1); a(SPH(.11,8,6),hl,-.25,0,0,0,0,0,.6,1,1); a(BOX(.08,.05,.18),GLASS(k),.33,.04,0); a(BOX(.18,.12,.01),dk,0,-.01,.11);
     a(BOX(.06,.02,.66),am,0,.07,0); [1,-1].forEach(sz=>[.17,-.17].forEach(px=>{ a(new T3.TorusGeometry(.075,.018,5,10),am,px,.07,sz*.34,Math.PI/2); a(CYL(.065,.065,.01,10),dk,px,.07,sz*.34); a(BOX(.34,.02,.03),am,0,.07,sz*.34); })); },
@@ -1969,7 +1978,7 @@ const LMW={
     sea(k,1.08,'#34505e','#dfe8ee',12,7); for(let i=0;i<6;i++){ const a=i/6*Math.PI*2; add(CYL(.03,.035,.4,5),dk,Math.cos(a)*.55,.2,Math.sin(a)*.55); }
     add(CYL(.78,.78,.06,18),gr,0,.42,0); add(CYL(.7,.7,.008,18),fm(k,'#8a9aa8'),0,.455,0); for(let i=0;i<10;i++){ const a=i/10*Math.PI*2; add(SPH(.015,4,3),k.lit,Math.cos(a)*.74,.46,Math.sin(a)*.74); }
     add(BOX(.12,.5,.12),wh,-.75,.65,-.35); add(BOX(.5,.06,.06),wh,-.55,.85,-.35,0,.5,0);
-    VEH.hauler(k,.05,.62,0,.3,1.4,'#4a6a5a'); rain(k,46,8); return k.g; },
+    VEH.hunter(k,.1,.46,.05,-1.15,1.45); rain(k,46,8); return k.g; },
   'tidewell:bridge'(M){ const k=kit(M), {add,hemi}=k, wh=fm(k,'#e8eef2'), gr=fm(k,'#aebdca'), dk=fm(k,'#6c7c8a'), foam=fm(k,'#f4f8fb');   // the wave platform: a long walkway between two pods with breakers crashing under it
     sea(k,1.08,'#2e4a58','#dfe8ee',8,9); [[-.8,-.2,.3],[.8,.0,.26]].forEach(([x,z,r])=>{ for(let i=0;i<4;i++){ const a=i/4*Math.PI*2; add(CYL(.02,.02,.45,5),dk,x+Math.cos(a)*r*.6,.22,z+Math.sin(a)*r*.6); } add(CYL(r,r*.75,.1,14),wh,x,.5,z); const d=add(hemi(r,14),wh,x,.55,z); d.scale.y=.55; add(new T3.TorusGeometry(r*.92,.012,4,16),k.lit,x,.6,z,Math.PI/2); });
     add(BOX(1.2,.03,.12),gr,0,.5,-.1,0,-.12,0); for(let i=0;i<5;i++){ add(CYL(.016,.016,.5,4),dk,-.5+i*.25,.25,-.1+i*.03); add(CYL(.006,.006,.12,3),dk,-.5+i*.25,.57,-.04+i*.03); } add(BOX(1.2,.008,.008),dk,0,.63,-.04,0,-.12,0);
