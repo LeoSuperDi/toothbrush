@@ -27,22 +27,22 @@ body{background:var(--space);color:var(--ink);font-family:var(--f-body);font-siz
 .view>*{flex-shrink:0}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
 button:focus-visible,label:focus-within{outline:2px solid var(--amber);outline-offset:3px}
-.label{font-family:var(--f-data);font-size:.68rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.label{font-family:var(--f-data);font-size:0.75rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
 .data{font-family:var(--f-data);font-variant-numeric:tabular-nums}
 
 /* top bar */
 .bar-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
 .brand{display:flex;align-items:center;gap:10px}
 .logo{width:34px;height:34px;flex:none}
-.wordmark{font-family:var(--f-label);font-size:.68rem;line-height:1.35;letter-spacing:.12em;text-transform:uppercase}
-.snd{font-family:var(--f-data);font-size:.75rem;color:var(--dim);padding:6px 0}
+.wordmark{font-family:var(--f-label);font-size:0.75rem;line-height:1.35;letter-spacing:.12em;text-transform:uppercase}
+.snd{min-height:44px;display:inline-flex;align-items:center;gap:.4em;font-family:var(--f-data);font-size:0.8125rem;color:var(--dim);padding:6px 0}
 .snd b{color:var(--ink);font-weight:600}
 
 /* crawl */
 .crawl-wrap{height:190px;flex:none;overflow:hidden;perspective:240px;mask-image:linear-gradient(to bottom,transparent,#000 30%,#000 85%,transparent);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 30%,#000 85%,transparent)}
 .crawl{color:var(--crawl);text-align:center;font-weight:600;font-size:1.05rem;line-height:1.4;transform-origin:50% 100%;animation:crawl 40s linear -11s infinite}
 .crawl p{margin:0 0 .9em}
-.crawl .ep{font-family:var(--f-label);font-size:.8rem;letter-spacing:.1em;line-height:1.8}
+.crawl .ep{font-family:var(--f-label);font-size:0.8125rem;letter-spacing:.1em;line-height:1.8}
 @keyframes crawl{from{transform:rotateX(26deg) translateY(210px)}to{transform:rotateX(26deg) translateY(-105%)}}
 
 /* readouts */
@@ -51,22 +51,15 @@ button:focus-visible,label:focus-within{outline:2px solid var(--amber);outline-o
 .readout>div+div{border-left:1px solid var(--rule)}
 .readout>div:first-child{padding-left:0}
 .readout b{font-family:var(--f-data);font-weight:600;font-size:2rem;line-height:1}
-.readout small{font-family:var(--f-data);font-size:.75rem;color:var(--dim)}
+.readout small{font-family:var(--f-data);font-size:0.8125rem;color:var(--dim)}
 
 .log{display:flex;flex-direction:column}
 .log-row{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;padding:10px 0;border-bottom:1px dashed var(--rule)}
-.log-row .data{font-size:.8rem;color:var(--dim)}
+.log-row .data{font-size:0.8125rem;color:var(--dim)}
 .log-row span:nth-child(2){font-weight:600}
-.tag{font-family:var(--f-data);font-size:.75rem;font-weight:600;letter-spacing:.06em}
+.tag{font-family:var(--f-data);font-size:0.8125rem;font-weight:600;letter-spacing:.06em}
 .tag.done{color:var(--ok)}.tag.due{color:var(--amber)}.tag.missed{color:var(--alert)}.tag.later{color:var(--dim)}
 .note{margin:8px 0 0;font-size:.85rem;color:var(--dim)}
-.devonly{display:none!important}
-body.dev .devonly{display:flex!important}
-.devpanel{flex-direction:column;gap:10px;padding:14px;border:1px dashed var(--amber)}
-.devpanel label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-family:var(--f-data);font-size:.8rem}
-.devpanel select{background:#14151a;color:var(--ink);border:1px solid var(--rule);padding:6px 8px;font:inherit;max-width:62%}
-.devrow{display:flex;gap:8px;flex-wrap:wrap}
-body.dev .wordmark::after{content:" DEV";color:var(--amber);font-size:.7em}
 .tile.locked{opacity:.5;filter:saturate(.2)}
 .tile.nope{animation:nope .35s}
 @keyframes nope{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
@@ -81,9 +74,9 @@ body.dev .wordmark::after{content:" DEV";color:var(--amber);font-size:.7em}
 .launch{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;background:var(--amber);color:var(--amber-ink);
   clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);text-align:left}
 .launch b{font-family:var(--f-label);font-size:1.25rem;letter-spacing:.08em}
-.launch span{font-family:var(--f-data);font-size:.8rem;font-weight:600;text-align:right}
+.launch span{font-family:var(--f-data);font-size:0.8125rem;font-weight:600;text-align:right}
 .launch:active{filter:brightness(.92)}
-.sync{font-family:var(--f-data);font-size:.7rem;color:var(--dim);text-align:center;margin-top:-8px}
+.sync{font-family:var(--f-data);font-size:0.75rem;color:var(--dim);text-align:center;margin-top:-8px}
 .sync[data-state=ok]{color:var(--ok)}
 
 /* mission */
@@ -97,14 +90,14 @@ body.dev .wordmark::after{content:" DEV";color:var(--amber);font-size:.7em}
 .legs i.on{background:var(--blade)}
 .where{font-size:1.6rem;font-weight:700;line-height:1.15;margin:0;text-wrap:balance}
 .orbiting{font-size:.85rem;color:var(--dim);margin:0}
-.orbiting b{text-transform:uppercase;font-family:var(--f-label);font-weight:400;font-size:.68rem;letter-spacing:.12em;color:var(--blade)}
+.orbiting b{text-transform:uppercase;font-family:var(--f-label);font-weight:400;font-size:0.75rem;letter-spacing:.12em;color:var(--blade)}
 .map-wrap{position:relative;width:100%;box-sizing:border-box;padding:22px 6px 6px;--k:var(--rule);
   background:linear-gradient(var(--k),var(--k)) top left/14px 1.5px no-repeat,linear-gradient(var(--k),var(--k)) top left/1.5px 14px no-repeat,
   linear-gradient(var(--k),var(--k)) top right/14px 1.5px no-repeat,linear-gradient(var(--k),var(--k)) top right/1.5px 14px no-repeat,
   linear-gradient(var(--k),var(--k)) bottom left/14px 1.5px no-repeat,linear-gradient(var(--k),var(--k)) bottom left/1.5px 14px no-repeat,
   linear-gradient(var(--k),var(--k)) bottom right/14px 1.5px no-repeat,linear-gradient(var(--k),var(--k)) bottom right/1.5px 14px no-repeat}
 .map-wrap{--k:#4a4b53}
-.hud-read{position:absolute;top:6px;font-family:var(--f-data);font-size:.68rem;letter-spacing:.08em;color:var(--dim)}
+.hud-read{position:absolute;top:6px;font-family:var(--f-data);font-size:0.75rem;letter-spacing:.08em;color:var(--dim)}
 .hud-read b{color:var(--data);font-weight:600}
 .hud-read.l{left:20px}.hud-read.r{right:20px}
 .sys3{display:block;width:100%;height:100%}
@@ -119,7 +112,7 @@ body.gl #sys,body:not(.gl) .sys3{display:none}
 .blade-track{flex:1;height:9px;position:relative;background:#16171b;border-radius:0 7px 7px 0;margin-left:-2px}
 .notch{position:absolute;top:-3px;bottom:-3px;width:1px;background:#3a3b42}
 .notch.half{top:-6px;bottom:-6px;width:2px;background:var(--amber)}
-.blade-scale{position:relative;margin-left:64px;height:14px;font-family:var(--f-data);font-size:.68rem;color:var(--dim)}
+.blade-scale{position:relative;margin-left:64px;height:14px;font-family:var(--f-data);font-size:0.75rem;color:var(--dim)}
 .blade-scale span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
 .blade-scale span:first-child{transform:none}.blade-scale span:last-child{transform:translateX(-100%)}
 .blade-scale .half{color:var(--amber)}
@@ -129,7 +122,7 @@ body.gl #sys,body:not(.gl) .sys3{display:none}
 body.onyx .blade{background:linear-gradient(#e8ecff,#08080a 30%,#000 50%,#08080a 70%,#e8ecff);box-shadow:0 0 2px #fff,0 0 7px rgba(255,255,255,.8),0 0 16px rgba(200,215,255,.45)}
 @media (prefers-reduced-motion:reduce){.blade{animation:none}}
 .tip{font-size:1.1rem;line-height:1.4;margin:0;min-height:2.8em}
-.abort{align-self:center;margin-top:auto;position:relative;overflow:hidden;padding:10px 16px;border:1px solid var(--rule);font-family:var(--f-data);font-size:.78rem;color:var(--dim);user-select:none;-webkit-user-select:none;touch-action:none}
+.abort{min-height:44px;display:inline-flex;align-items:center;justify-content:center;align-self:center;margin-top:auto;position:relative;overflow:hidden;padding:10px 16px;border:1px solid var(--rule);font-family:var(--f-data);font-size:0.8125rem;color:var(--dim);user-select:none;-webkit-user-select:none;touch-action:none}
 .abort .fill{position:absolute;inset:0;background:rgba(234,90,58,.35);transform:scaleX(0);transform-origin:left}
 .abort span{position:relative}
 
@@ -138,7 +131,7 @@ body.onyx .blade{background:linear-gradient(#e8ecff,#08080a 30%,#000 50%,#08080a
 .spit h2{font-family:var(--f-label);font-weight:400;font-size:1.9rem;letter-spacing:.08em;margin:0;color:var(--amber)}
 .spit p{margin:0;max-width:30ch}
 .spit .count{font-family:var(--f-data);font-size:.85rem;color:var(--dim)}
-.ghost{padding:10px 18px;border:1px solid var(--ink);font-family:var(--f-data);font-size:.85rem;font-weight:600}
+.ghost{min-height:44px;padding:10px 18px;border:1px solid var(--ink);font-family:var(--f-data);font-size:.85rem;font-weight:600}
 
 /* debrief */
 #debrief{justify-content:center}
@@ -154,7 +147,7 @@ body.onyx .blade{background:linear-gradient(#e8ecff,#08080a 30%,#000 50%,#08080a
 .toggle input:checked+.box{background:var(--ok);border-color:var(--ok)}
 .toggle input:checked+.box::after{content:"";width:6px;height:11px;border:solid var(--amber-ink);border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
 .toggle small{display:block;color:var(--dim);font-size:.82rem}
-.home{align-self:stretch;margin-top:8px;padding:14px;border:1px solid var(--ink);font-family:var(--f-label);font-size:.8rem;letter-spacing:.12em}
+.home{align-self:stretch;margin-top:8px;padding:14px;border:1px solid var(--ink);font-family:var(--f-label);font-size:0.8125rem;letter-spacing:.12em}
 
 .paused{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:rgba(11,12,15,.92);text-align:center;padding:24px}
 .paused h2{font-family:var(--f-label);font-weight:400;font-size:1.2rem;letter-spacing:.08em;color:var(--amber);margin:0 0 10px}
@@ -175,17 +168,17 @@ body.onyx .blade{background:linear-gradient(#e8ecff,#08080a 30%,#000 50%,#08080a
 @keyframes mer{from{transform:scaleX(1)}50%{transform:scaleX(-1)}to{transform:scaleX(1)}}
 .big{position:relative;font-family:var(--f-hud);font-weight:600;font-size:4rem;line-height:.9;text-shadow:0 0 18px rgba(240,165,58,.35)}
 .hero-cap{position:relative;font-family:var(--f-hud);font-weight:600;letter-spacing:.08em;color:var(--amber);font-size:.95rem;text-transform:uppercase}
-.hero-sub{position:relative;font-family:var(--f-data);font-size:.68rem;color:var(--dim);margin-top:6px}
+.hero-sub{position:relative;font-family:var(--f-data);font-size:0.75rem;color:var(--dim);margin-top:6px}
 .hero-sub b{color:var(--ink)}
 .hero-r{border-left:1px solid rgba(240,165,58,.3);padding:12px;display:flex;flex-direction:column;gap:5px;min-width:0}
 .hero-r .label{color:var(--amber)}
-#cdLabel{white-space:nowrap}
-@media (max-width:359px){.hero-r{padding:12px 10px}.hero-r .label{letter-spacing:.06em}.countdown b{font-size:1.55rem}}
-.prow{display:flex;justify-content:space-between;gap:6px;font-family:var(--f-data);font-size:.72rem}
+#cdLabel{white-space:nowrap;letter-spacing:.1em}
+.relic b,.relic small,.t-sub{overflow-wrap:anywhere}
+.prow{display:flex;justify-content:space-between;gap:6px;font-family:var(--f-data);font-size:0.8125rem}
 .countdown{display:flex;gap:3px;align-items:flex-start;margin-top:4px}
 .countdown div{display:flex;flex-direction:column;align-items:center}
 .countdown b{font-family:var(--f-hud);font-weight:600;font-size:1.75rem;color:var(--amber);line-height:1;font-variant-numeric:tabular-nums}
-.countdown small{font-family:var(--f-data);font-size:.55rem;color:var(--dim);letter-spacing:.12em}
+.countdown small{font-family:var(--f-data);font-size:0.6875rem;color:var(--dim);letter-spacing:.12em}
 .countdown i{font-style:normal;color:var(--amber);font-size:1.4rem;line-height:1.1}
 .ticker{padding:12px 14px;font-family:var(--f-hud);font-size:1rem;font-weight:500;letter-spacing:.03em;text-transform:uppercase;line-height:1.3;min-height:3.9em;box-sizing:border-box}
 .ticker b{color:var(--amber);font-weight:600}
@@ -197,8 +190,8 @@ body.onyx .blade{background:linear-gradient(#e8ecff,#08080a 30%,#000 50%,#08080a
 .tile.wide{grid-column:span 2}
 .tile.primary{background-color:rgba(240,165,58,.13);border-color:var(--amber)}
 .t-label{font-family:var(--f-hud);font-weight:600;font-size:1.1rem;letter-spacing:.06em;text-transform:uppercase;line-height:1.05}
-.t-code{font-family:var(--f-data);font-size:.6rem;letter-spacing:.22em;color:var(--amber);opacity:.8}
-.t-sub{font-family:var(--f-data);font-size:.7rem;color:var(--dim)}
+.t-code{font-family:var(--f-data);font-size:0.6875rem;letter-spacing:.14em;color:var(--amber);opacity:.8}
+.t-sub{font-family:var(--f-data);font-size:0.8125rem;color:var(--dim)}
 .ic{width:38px;height:38px;fill:none;stroke:var(--amber);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px rgba(240,165,58,.45))}
 .tile:active{transform:scale(.98)}
 .tile .segs{width:80%}
@@ -219,37 +212,39 @@ body.onyx .blade{background:linear-gradient(#e8ecff,#08080a 30%,#000 50%,#08080a
 .shake{animation:shake .5s linear}
 @keyframes shake{20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,-1px)}80%{transform:translate(2px,2px)}}
 .coords{font-family:var(--f-data);color:var(--amber);font-size:.85rem;letter-spacing:.14em;margin:0;min-height:1.2em}
-.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;font-family:var(--f-data);font-size:.68rem;color:var(--dim)}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;font-family:var(--f-data);font-size:0.75rem;color:var(--dim)}
 .legend i{display:inline-block;width:9px;height:9px;margin-right:5px;vertical-align:-1px}
 #jReveal{display:flex;flex-direction:column;align-items:center;gap:8px}
 #jPlanet{width:300px;max-width:86vw;height:auto}
-.tierlab{font-family:var(--f-data);font-weight:600;letter-spacing:.2em;font-size:.72rem;padding:3px 10px;border:1px solid currentColor}
+.tierlab{font-family:var(--f-data);font-weight:600;letter-spacing:.2em;font-size:0.75rem;padding:3px 10px;border:1px solid currentColor}
 .j-name{font-family:var(--f-label);font-size:1.45rem;letter-spacing:.06em;margin:0}
 .j-kind{color:var(--dim);margin:0}
 .launch[hidden]{display:none!important}
 /* collection */
 .arch-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.back{font-family:var(--f-data);font-size:.8rem;color:var(--amber);padding:6px 0}
+.back{min-height:44px;display:inline-flex;align-items:center;font-family:var(--f-data);font-size:0.8125rem;color:var(--amber);padding:6px 0}
 .arch-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .relic{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:112px;padding:10px 6px;box-sizing:border-box;text-align:center;min-width:0}
 .relic .ic{width:36px;height:36px}
 .relic .art{width:96px;height:96px;display:block;margin:-8px 0 -4px}
-.relic{position:relative}.relic .qty{position:absolute;top:8px;right:8px;font-family:var(--f-data);font-weight:600;font-size:.72rem;color:var(--amber-ink);background:var(--amber);padding:1px 6px}
+.relic{position:relative}.relic .qty{position:absolute;top:8px;right:8px;font-family:var(--f-data);font-weight:600;font-size:.75rem;color:var(--amber-ink);background:var(--amber);padding:1px 6px}
 .got .art{width:84px;height:84px;display:block;margin:-6px 0}
 .relic b{font-family:var(--f-hud);font-weight:600;font-size:.85rem;text-transform:uppercase;letter-spacing:.03em;line-height:1.1}
-.relic small{font-family:var(--f-data);font-size:.56rem;letter-spacing:.08em;line-height:1.3}
+.relic small{font-family:var(--f-data);font-size:0.6875rem;letter-spacing:.08em;line-height:1.3}
 .relic.locked{--k:rgba(143,139,128,.5);border-color:var(--rule);background-color:transparent}
 .relic.locked .q{font-family:var(--f-hud);font-weight:600;font-size:2.2rem;color:var(--dim);line-height:1}
 .relic.locked b{color:var(--dim)}
 .got{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:14px}
 .got .ic{width:46px;height:46px}
 .got b{display:block;font-family:var(--f-hud);font-weight:600;font-size:1.2rem;text-transform:uppercase;letter-spacing:.04em}
-.got small{font-family:var(--f-data);font-size:.7rem;color:var(--dim)}
-.newtag{font-family:var(--f-data);font-size:.68rem;font-weight:600;letter-spacing:.14em;color:var(--amber-ink);background:var(--amber);padding:1px 6px;margin-left:6px;vertical-align:2px}
+.got small{font-family:var(--f-data);font-size:0.75rem;color:var(--dim)}
+.newtag{font-family:var(--f-data);font-size:0.6875rem;font-weight:600;letter-spacing:.14em;color:var(--amber-ink);background:var(--amber);padding:1px 6px;margin-left:6px;vertical-align:2px}
 .overlay{position:fixed;inset:0;z-index:6;background:rgba(11,12,15,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));box-sizing:border-box}
 .overlay .crawl-wrap{width:100%;max-width:420px;height:60vh}
 @media (prefers-reduced-motion:reduce){.globe .mer,.cursor{animation:none}}
 @media (prefers-reduced-motion:reduce){.crawl{animation:none;transform:none}}
+/* small phones (this block stays last so it wins over the rules above) */
+@media (max-width:359px){.hero-r{padding:12px 8px}#cdLabel{letter-spacing:.02em;font-size:11px}.hero-r .label{letter-spacing:.06em}.countdown{gap:2px}.countdown b{font-size:1.4rem}.countdown i{font-size:1.2rem}.tile{padding-inline:4px}.t-label{font-size:1rem}.t-sub{font-size:12px}.arch-grid{gap:6px}.relic{padding-inline:3px}.relic small{letter-spacing:0}.relic .art{width:76px;height:76px}}
 </style>
 
 <canvas id="stars"></canvas>
@@ -271,7 +266,7 @@ body.onyx .blade{background:linear-gradient(#e8ecff,#08080a 30%,#000 50%,#08080a
     <div class="crawl">
       <p class="ep">EPISODE II<br>THE PLAQUE MENACE</p>
       <p>It is a period of dental unrest. Rebel bristles, striking from a hidden bathroom base, have won their first victory against the evil Plaque Empire.</p>
-      <p>Twenty-one worlds wait across the galaxy, each hiding one lost relic. Only the hyperspace scan knows where you'll jump next. Brush the full two minutes, three times a day, and the relics are yours...</p>
+      <p>Twenty-one worlds wait across the galaxy, each hiding one lost relic. Only the hyperspace scan knows where you'll jump next. Brush the full two minutes, two or three times a day, and the relics are yours...</p>
     </div>
   </div>
   <div class="panel hero gridbg">
@@ -295,13 +290,6 @@ body.onyx .blade{background:linear-gradient(#e8ecff,#08080a 30%,#000 50%,#08080a
     <div class="tile gridbg" style="grid-column:1/-1;min-height:96px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-5 6 5 M6 19l6-5 6 5 M6 9l6-5 6 5"/></svg><span class="t-label" id="rankName">Cadet</span><div class="segs" id="rankSegs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="t-sub" id="rankNext"></span></div>
   </div>
   <p class="note" id="patrolNote" style="margin:0"></p>
-  <div class="panel devpanel devonly" id="devPanel">
-    <span class="label">Developer mode</span>
-    <label>World <select id="devWorld"></select></label>
-    <label>Time speed <select id="devSpeed"><option value="1">1× real time</option><option value="4">4×</option><option value="12">12×</option><option value="30">30×</option></select></label>
-    <div class="devrow"><button class="ghost" id="devClear" type="button">Clear plotted course</button><button class="ghost" id="devOff" type="button">Turn off</button></div>
-    <p class="note" style="margin:0">Dev runs skip the patrol lock and never touch your streak, relics or history.</p>
-  </div>
   <div class="sync" id="syncNote" data-state="local">Progress saved on this phone</div>
 </section>
 
@@ -362,7 +350,6 @@ body.onyx .blade{background:linear-gradient(#e8ecff,#08080a 30%,#000 50%,#08080a
     <div class="blade-scale" aria-hidden="true"><span>START</span><span class="half" style="left:50%">SPIT</span><span style="left:100%">DONE</span></div>
   </div>
   <p class="tip" id="tip">Small circles. Angle the bristles toward the gumline.</p>
-  <button class="ghost devonly" id="devSkip" type="button" style="align-self:center">DEV · Skip to next stop ›</button>
   <button class="abort" id="abortBtn" type="button"><div class="fill" id="abortFill"></div><span>Hold 3s to abandon mission</span></button>
 </section>
 
@@ -395,11 +382,6 @@ body.onyx .blade{background:linear-gradient(#e8ecff,#08080a 30%,#000 50%,#08080a
 const TOTAL = 120000;
 const HALF = TOTAL / 2;
 let FAST = location.hash === '#test' ? 12 : 1;
-// Developer mode: tap the logo 7 times. Pick any world, speed time up, skip stops. Dev runs never touch your streak or relics.
-const DEV={on:false,speed:4,world:''};
-try{ Object.assign(DEV,JSON.parse(localStorage.getItem('gbp.dev')||'{}')); }catch(e){}
-if(location.hash==='#dev') DEV.on=true;
-const saveDev=()=>{ try{ localStorage.setItem('gbp.dev',JSON.stringify(DEV)); }catch(e){} };
 const SPIT_MS = 8000;
 const WIN_TITLES = ['The Empire falls.','Plaque destroyed.','World liberated.','The gumline is free.'];
 // Each sector is one world on the route. The route is laid out like your mouth: top row = upper teeth, left = your left.
@@ -481,16 +463,17 @@ async function cloudInit(){
 const dayKey = d => { d=new Date(+new Date(d)-4*36e5); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
 // Three patrols a day: morning 4 am-noon, midday noon-6 pm, night 6 pm-4 am.
 const PATROLS = ['Morning','Midday','Night'];
+const NEED = 2;   // patrols a day needs to count toward the streak: dentists say twice a day, the third is a bonus
 const slot = t => { const h=new Date(t).getHours(); return h>=4&&h<12 ? 0 : h>=12&&h<18 ? 1 : 2; };
 const doneSlots = list => new Set(list.map(s=>slot(s.t)));
 const todays = () => db.sessions.filter(s=>dayKey(s.t)===dayKey(Date.now()));
 const NEXT_AT = ['12 PM','6 PM','4 AM'];
-const patrolLocked = () => !DEV.on && doneSlots(todays()).has(slot(Date.now()));   // one planet per patrol
+const patrolLocked = () => doneSlots(todays()).has(slot(Date.now()));   // one planet per patrol
 function streaks(){
-  // a day counts only when all three patrols are done
+  // a day counts once NEED of the three patrols are done
   const byDay=new Map();
   for(const s of db.sessions){ const k=dayKey(s.t); if(!byDay.has(k)) byDay.set(k,new Set()); byDay.get(k).add(slot(s.t)); }
-  const days=new Set([...byDay].filter(([,v])=>v.size===PATROLS.length).map(([k])=>k));
+  const days=new Set([...byDay].filter(([,v])=>v.size>=NEED).map(([k])=>k));
   let cur=0, d=new Date();
   if(!days.has(dayKey(d))) d.setDate(d.getDate()-1);
   while(days.has(dayKey(d))){ cur++; d.setDate(d.getDate()-1); }
@@ -507,10 +490,13 @@ function renderHangar(){
   PATROLS.forEach((_,k)=>setTag($('tag'+k), done.has(k)?'done':k===now?'due':k<now?'missed':'later'));
   const locked=patrolLocked(); $('goBtn').classList.toggle('locked',locked); $('goBtn').setAttribute('aria-disabled',locked);
   $('goSub').textContent = locked ? PATROLS[now]+' patrol flown · '+PATROLS[(now+1)%3].toLowerCase()+' opens '+NEXT_AT[now]
-    : (db.pending ? 'Course plotted · ' : 'Scan the system · ') + (DEV.on&&done.has(now) ? 'dev run' : PATROLS[now].toLowerCase()+' patrol');
-  document.body.classList.toggle('dev',DEV.on); devSync();
+    : (db.pending ? 'Course plotted · ' : 'Scan the system · ') + PATROLS[now].toLowerCase()+' patrol';
   $('archCap').textContent = WORLDS.filter(hasRelic).length+' / '+WORLDS.length+' relics';
-  $('patrolNote').textContent = done.size===PATROLS.length ? 'All three patrols flown. Today counts toward your streak.' : 'Fly all three patrols today to keep your streak.';
+  { const need=NEED-done.size, open=PATROLS.filter((_,k)=>k>=now&&!done.has(k)).length;
+    $('patrolNote').textContent = done.size===PATROLS.length ? 'All three patrols flown. Today counts toward your streak.'
+      : need<=0 ? done.size+' patrols flown. Today counts toward your streak.'
+      : open<need ? 'Too few patrols left today to count toward your streak.'
+      : need===1 ? 'Fly one more patrol today to keep your streak.' : 'Fly '+NEED+' patrols today to keep your streak.'; }
   const n=db.sessions.length; let i=0; while(i+1<RANKS.length && n>=RANKS[i+1][0]) i++;
   $('rankName').textContent=RANKS[i][1];
   let frac=1;
@@ -851,7 +837,6 @@ const WORLDS=[
 const worldById=id=>WORLDS.find(w=>w.id===id);
 const hasRelic=w=>(db.finds[w.id]||0)>0;
 function pickWorld(){
-  if(DEV.on&&DEV.world&&worldById(DEV.world)) return worldById(DEV.world);
   let roll=Math.random()*100;
   for(const t of TIER_ORDER){ roll-=TIERS[t].w; if(roll<0||t==='X'){ const pool=WORLDS.filter(w=>w.tier===t); return pool[Math.random()*pool.length|0]; } }
 }
@@ -1009,16 +994,17 @@ function setSector(i){
   map2SetStop(i);   // the ship flies to the next place on the map
 }
 function fmt(ms){ const s=Math.ceil(ms/1000); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+let fresh=false;
 function start(){
   if(!curWorld) return;
-  FAST = DEV.on ? DEV.speed : (location.hash==='#test' ? 12 : 1);
+  FAST = location.hash==='#test' ? 12 : 1;
   map2Build(curWorld);
   document.documentElement.style.setProperty('--blade', TIERHEX[curWorld.tier]); document.body.classList.toggle('onyx', curWorld.tier==='X');   // the saber is the world's rarity colour
   audio(); ignite(); buzz(80);
   elapsed=0; sector=-1; halfDone=false; spitUntil=0; $('spit').hidden=true; $('clock').classList.remove('held');
   animT=0;
   setSector(0);
-  show('mission'); running=true; last=performance.now(); wake();
+  show('mission'); running=true; fresh=true; last=performance.now(); wake();
   setTimeout(startHum,350); ambAt=performance.now()+2500;
   raf=requestAnimationFrame(tick);
 }
@@ -1033,14 +1019,15 @@ function endSpit(){
 }
 function tick(now){
   if(!running) return;
-  const dt=Math.max(0,Math.min(now-last,250)); last=now;
+  if(fresh){ fresh=false; map2Frame(0); last=performance.now(); raf=requestAnimationFrame(tick); return; }   // setup frame: the map's first draw is slow, so the clock starts after it
+  const gap=Math.max(0,now-last), dt=Math.min(gap,250), real=Math.min(gap,2000); last=now;   // dt keeps animation smooth; real is brushing time, so a slow frame still counts and only a gap over 2 s (the phone slept) is ignored
   animT+=dt*FAST;
   if(spitUntil){
     const left=spitUntil-animT;
     $('spitCount').textContent='Resuming in '+Math.max(1,Math.ceil(left/1000));
     if(left<=0) endSpit();
   } else if(!document.hidden){
-    elapsed+=dt*FAST;
+    elapsed+=real*FAST;
     if(!halfDone && elapsed>=HALF){ enterSpit(); }
   }
   const left=Math.max(0,TOTAL-elapsed);
@@ -1071,18 +1058,18 @@ function finish(ok){
   $('dTime').textContent=fmt(ok?TOTAL:elapsed).replace(/^0:/,'0:');
   $('dWorlds').textContent=cleared+' / '+SECTORS.length;
   if(ok){
-    current=null; if(!DEV.on){ current={t:Date.now(),floss:false,rinse:false}; db.sessions.push(current); save(); }
+    current={t:Date.now(),floss:false,rinse:false}; db.sessions.push(current); save();
     fanfare(); buzz([200,80,200,80,400]); boom();
     const {cur}=streaks(), done=doneSlots(todays()), now=slot(Date.now());
-    const missed=PATROLS.filter((_,k)=>k<now&&!done.has(k)), left=PATROLS.filter((_,k)=>k>now&&!done.has(k));
+    const left=PATROLS.filter((_,k)=>k>now&&!done.has(k)), need=NEED-done.size;
     $('dEyebrow').textContent='Mission log · complete';
     $('dTitle').textContent=WIN_TITLES[db.sessions.length%WIN_TITLES.length]; $('dTitle').classList.remove('fail');
     $('dSub').textContent = done.size===PATROLS.length ? 'All three patrols flown today. May the floss be with you.'
-      : missed.length ? PATROLS[now]+' patrol done. The '+missed.join(' and ').toLowerCase()+(missed.length>1?' patrols were':' patrol was')+' missed, so today won\'t count toward your streak.'
-      : PATROLS[now]+' patrol done. Still to fly today: '+left.join(' and ').toLowerCase()+'.';
+      : need<=0 ? PATROLS[now]+' patrol done. Today counts toward your streak.'+(left.length?' The '+left.join(' and ').toLowerCase()+(left.length>1?' patrols are':' patrol is')+' a bonus.':'')
+      : left.length>=need ? PATROLS[now]+' patrol done. Fly '+(need===1?'one more patrol':need+' more patrols')+' today to keep your streak.'
+      : PATROLS[now]+' patrol done, but too few patrols are left today, so today won\'t count toward your streak.';
     $('dStreak').textContent=cur+(cur===1?' day':' days');
-    const before=db.finds[curWorld.id]||0; if(!DEV.on){ db.finds[curWorld.id]=before+1; db.pending=null; save(); }
-    if(DEV.on) $('dEyebrow').textContent='Dev run · not saved';
+    const before=db.finds[curWorld.id]||0; db.finds[curWorld.id]=before+1; db.pending=null; save();
     $('dRelic').innerHTML=relicPic(curWorld)+`<div><small>${before?'ALREADY IN YOUR ARCHIVE':'RELIC RECOVERED'} · ${curWorld.name.toUpperCase()}</small><b>${curWorld.relic[0]}${before?`<span class="newtag">×${db.finds[curWorld.id]||before}</span>`:'<span class="newtag">NEW</span>'}</b><small>${TIERS[curWorld.tier].name} world · ${WORLDS.filter(hasRelic).length} / ${WORLDS.length} relics found</small></div>`; fillRelicPics($('dRelic'));
     $('dRelic').hidden=false;
     $('extras').hidden=false; $('cFloss').checked=false; $('cRinse').checked=false;
@@ -1161,7 +1148,7 @@ function openJump(){
 function spinWheel(){
   if(jumping) return; jumping=true; audio(); $('spinBtn').hidden=true;
   const world=pickWorld();
-  if(!DEV.on){ db.pending=world.id; db.visits[world.id]=(db.visits[world.id]||0)+1; save(); } // saved first, so closing the app can't reroll
+  db.pending=world.id; db.visits[world.id]=(db.visits[world.id]||0)+1; save(); // saved first, so closing the app can't reroll
   sysFrozen=true;
   // the lock races clockwise around the system, planet to planet, and slows onto the chosen world
   const ang=i=>{ const [x,y]=orbitXY(orbiters[i]); return (Math.atan2(x,-y)+Math.PI*2)%(Math.PI*2); };
@@ -1364,7 +1351,7 @@ function sys3Open(pending){
 function sys3Spin(){
   if(jumping) return; jumping=true; audio(); $('spinBtn').hidden=true;
   const world=pickWorld();
-  if(!DEV.on){ db.pending=world.id; db.visits[world.id]=(db.visits[world.id]||0)+1; save(); }   // saved first, so closing the app can't reroll
+  db.pending=world.id; db.visits[world.id]=(db.visits[world.id]||0)+1; save();   // saved first, so closing the app can't reroll
   S3.frozen=true; S3.hiJob=surfJob(world,512,256,false);
   // the lock races clockwise around the system, planet to planet, and slows onto the chosen world
   const ang=i=>{ const p=S3.planets[i].g.position; return (Math.atan2(p.x,-p.z)+Math.PI*2)%(Math.PI*2); };
@@ -3304,24 +3291,6 @@ setInterval(tickClock,1000);
 $('spitBtn').addEventListener('click',endSpit);
 $('homeBtn').addEventListener('click',()=>{ renderHangar(); show('hangar'); tickClock(); document.documentElement.style.removeProperty('--blade'); document.body.classList.remove('onyx'); });
 $('muteBtn').addEventListener('click',()=>{ db.muted=!db.muted; save(); renderHangar(); });
-// developer mode
-function devSync(){
-  const sel=$('devWorld'); if(!sel.options.length){ sel.add(new Option('Random spin (normal odds)',''));
-    WORLDS.forEach(w=>sel.add(new Option(w.name+' · '+TIERS[w.tier].name,w.id))); }
-  sel.value=DEV.world||''; $('devSpeed').value=String(DEV.speed);
-}
-let devTaps=[];
-document.querySelector('#hangar .brand').addEventListener('click',()=>{
-  const now=Date.now(); devTaps=devTaps.filter(t=>now-t<3000); devTaps.push(now);
-  if(devTaps.length>=7){ devTaps=[]; DEV.on=!DEV.on; saveDev(); buzz([40,40,40]); tone(DEV.on?880:330,.15,'square',.07); renderHangar();
-    $('patrolNote').textContent=DEV.on?'Developer mode on.':'Developer mode off.'; }
-});
-$('devWorld').addEventListener('change',e=>{ DEV.world=e.target.value; saveDev(); });
-$('devSpeed').addEventListener('change',e=>{ DEV.speed=+e.target.value||1; saveDev(); });
-$('devClear').addEventListener('click',()=>{ db.pending=null; save(); renderHangar(); $('patrolNote').textContent='Plotted course cleared.'; });
-$('devOff').addEventListener('click',()=>{ DEV.on=false; saveDev(); renderHangar(); });
-$('devSkip').addEventListener('click',()=>{ if(!running) return; if(spitUntil){ endSpit(); return; }
-  const secMs=TOTAL/SECTORS.length; elapsed=Math.min(TOTAL,(Math.floor(elapsed/secMs)+1)*secMs+1); });
 
 // ---------- starfield ----------
 const sc=$('stars'), sx=sc.getContext('2d'); let stars=[], W=0,H=0;

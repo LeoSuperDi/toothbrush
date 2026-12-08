@@ -1,0 +1,7 @@
+{
+  "name": "brush-patrol-tests",
+  "private": true,
+  "description": "Browser checks for Galactic Brush Patrol. Needs Playwright with Chromium installed separately.",
+  "scripts": { "test": "bash run-all.sh" },
+  "dependencies": { "three": "0.128.0" }
+}
