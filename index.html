@@ -1213,8 +1213,9 @@ function canvasOf(w,h,draw){ const c=document.createElement('canvas'); c.width=w
 let GLOW=null;
 function glowTex(){ if(!GLOW){ GLOW=cvTex(canvasOf(128,128,g=>{ const r=g.createRadialGradient(64,64,0,64,64,64); r.addColorStop(0,'rgba(255,255,255,1)'); r.addColorStop(.2,'rgba(255,255,255,.55)'); r.addColorStop(.55,'rgba(255,255,255,.12)'); r.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=r; g.fillRect(0,0,128,128); })); KEEP.add(GLOW); } return GLOW; }
 function glow(color,scale,opacity=1,additive=true){ const m=new T3.SpriteMaterial({map:glowTex(),color:lin(color),transparent:true,opacity,depthWrite:false});
-  // add light without touching the canvas alpha, so glows never darken the page behind a see-through canvas
-  if(additive) Object.assign(m,{blending:T3.CustomBlending,blendEquation:T3.AddEquation,blendSrc:T3.SrcAlphaFactor,blendDst:T3.OneFactor,blendSrcAlpha:T3.ZeroFactor,blendDstAlpha:T3.OneFactor});
+  // add light, and add the same amount of alpha: a see-through canvas must never hold colour brighter than its alpha,
+  // or iPhone Safari's colour management turns the glow into red/green speckles and a muddy haze
+  if(additive) Object.assign(m,{blending:T3.CustomBlending,blendEquation:T3.AddEquation,blendSrc:T3.SrcAlphaFactor,blendDst:T3.OneFactor,blendSrcAlpha:T3.OneFactor,blendDstAlpha:T3.OneFactor});
   const s=new T3.Sprite(m); s.scale.setScalar(scale); return s; }
 function fadeTree(root,f){ if(root) root.traverse(n=>[].concat(n.material||[]).forEach(m=>{ if(m.userData.o===undefined) m.userData.o=m.opacity; m.transparent=true; m.opacity=m.userData.o*f; })); }
 const sm3=(c,o={})=>new T3.MeshStandardMaterial(Object.assign({color:lin(c),roughness:.85},o));
