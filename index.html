@@ -23,6 +23,8 @@ body{background:var(--space);color:var(--ink);font-family:var(--f-body);font-siz
 #stars,#boom{position:fixed;inset:0;width:100%;height:100%}
 #stars{z-index:0}#boom{z-index:4;pointer-events:none}
 .view{box-sizing:border-box;position:relative;z-index:1;height:100%;max-width:440px;margin:0 auto;display:flex;flex-direction:column;gap:20px;padding-block:18px;overflow-y:auto}
+/* the screen scrolls instead: never squeeze a card shorter than what's in it */
+.view>*{flex-shrink:0}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
 button:focus-visible,label:focus-within{outline:2px solid var(--amber);outline-offset:3px}
 .label{font-family:var(--f-data);font-size:.68rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
@@ -167,7 +169,7 @@ body.onyx .blade{background:linear-gradient(#e8ecff,#08080a 30%,#000 50%,#08080a
   rgba(240,165,58,.035)}
 .gridbg{background-image:linear-gradient(rgba(240,165,58,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(240,165,58,.07) 1px,transparent 1px);background-size:14px 14px}
 .hero{display:grid;grid-template-columns:1fr 1.15fr;min-height:150px}
-.hero-l{position:relative;display:flex;flex-direction:column;justify-content:center;padding:14px;overflow:hidden;min-width:0}
+.hero-l{position:relative;display:flex;flex-direction:column;justify-content:center;padding:14px;overflow:hidden;clip-path:inset(0);min-width:0}
 .globe{position:absolute;right:-22px;top:50%;width:132px;height:132px;transform:translateY(-50%);fill:none;stroke:var(--amber);stroke-width:.7;opacity:.32}
 .globe .mer{transform-box:fill-box;transform-origin:center;animation:mer 6s linear infinite}
 @keyframes mer{from{transform:scaleX(1)}50%{transform:scaleX(-1)}to{transform:scaleX(1)}}
@@ -177,6 +179,8 @@ body.onyx .blade{background:linear-gradient(#e8ecff,#08080a 30%,#000 50%,#08080a
 .hero-sub b{color:var(--ink)}
 .hero-r{border-left:1px solid rgba(240,165,58,.3);padding:12px;display:flex;flex-direction:column;gap:5px;min-width:0}
 .hero-r .label{color:var(--amber)}
+#cdLabel{white-space:nowrap}
+@media (max-width:359px){.hero-r{padding:12px 10px}.hero-r .label{letter-spacing:.06em}.countdown b{font-size:1.55rem}}
 .prow{display:flex;justify-content:space-between;gap:6px;font-family:var(--f-data);font-size:.72rem}
 .countdown{display:flex;gap:3px;align-items:flex-start;margin-top:4px}
 .countdown div{display:flex;flex-direction:column;align-items:center}
@@ -3284,7 +3288,7 @@ function tickClock(){
   if(h>=4&&h<12) end.setHours(12,0,0,0); else if(h>=12&&h<18) end.setHours(18,0,0,0); else { if(h>=18) end.setDate(end.getDate()+1); end.setHours(4,0,0,0); }
   const left=Math.max(0,Math.floor((end-now)/1000)), slotNow=slot(now);
   if(slotNow!==lastSlot) renderHangar();
-  $('cdLabel').textContent=doneSlots(todays()).has(slotNow)?'Next patrol in':'Patrol window closes in';
+  $('cdLabel').textContent=doneSlots(todays()).has(slotNow)?'Next patrol in':'Window closes in';
   $('cdH').textContent=String(Math.floor(left/3600)).padStart(2,'0'); $('cdM').textContent=String(Math.floor(left/60)%60).padStart(2,'0'); $('cdS').textContent=String(left%60).padStart(2,'0');
 }
 setInterval(tickClock,1000);
