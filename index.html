@@ -3349,6 +3349,32 @@ function boom(){
   const VAPID_PUBLIC = 'BLYe6gLjnWltg1sL3nYgKDsGZekaTkfSqc4NkLHqkZ2STtuL3wTxRuw_jIoeDY8KjyVhAW_uLyl2JfqF7kBvRkQ';
   const $ = id => document.getElementById(id);
   const box=$('remind'), msg=$('remindMsg'), btn=$('remindBtn'), code=$('remindCode'), copy=$('remindCopy');
+  const LN = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.Plugins.LocalNotifications;
+  if(LN){ // iPhone app: reminders are scheduled on the phone itself, no server needed
+    const TIMES=[[7,'Morning patrol window is open. Two minutes with the blade, cadet.'],[20,'Night patrol is open. Brush before bed to keep your streak.']];
+    const say=t=>{ msg.textContent=t; };
+    box.hidden=false; code.hidden=copy.hidden=true; btn.hidden=false;
+    async function refresh(){
+      const p=await LN.getPending(); const on=p.notifications.some(n=>n.id===701);
+      say(on ? 'Reminders are on: 7:00 and 20:00 every day.' : 'Get a reminder at 7:00 and 20:00 every day.');
+      btn.textContent = on ? 'Turn off reminders' : 'Turn on reminders'; return on;
+    }
+    btn.addEventListener('click', async ()=>{
+      btn.disabled=true;
+      try{
+        if(await refresh()){ await LN.cancel({notifications:TIMES.map((t,i)=>({id:701+i}))}); }
+        else{
+          const r=await LN.requestPermissions();
+          if(r.display!=='granted'){ say('Notifications are off. Turn them on in Settings, Notifications, Brush Patrol.'); return; }
+          await LN.schedule({notifications:TIMES.map(([h,body],i)=>({id:701+i,title:'Galactic Brush Patrol',body,schedule:{on:{hour:h,minute:0},allowWhileIdle:true}}))});
+        }
+        await refresh();
+      }catch(e){ say('Could not change reminders: '+(e&&e.message||e)); }
+      finally{ btn.disabled=false; }
+    });
+    refresh().catch(()=>{});
+    return;
+  }
   let top=true; try{ top = window.self===window.top; }catch(e){ top=false; }
   if(!top || !('serviceWorker' in navigator) || !window.isSecureContext) return;
   const reg = navigator.serviceWorker.register('sw.js').catch(()=>null);

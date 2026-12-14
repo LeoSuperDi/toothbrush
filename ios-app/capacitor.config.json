@@ -1,0 +1,7 @@
+{
+  "appId": "io.github.leosuperdi.brushpatrol",
+  "appName": "Brush Patrol",
+  "webDir": "www",
+  "backgroundColor": "#0b0c0f",
+  "ios": { "contentInset": "never" }
+}

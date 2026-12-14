@@ -1,0 +1,14 @@
+{
+  "name": "brush-patrol-ios",
+  "private": true,
+  "scripts": {
+    "build": "node build-www.js && npx cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0",
+    "@capacitor/local-notifications": "^9.0.0",
+    "three": "^0.128.0"
+  }
+}
