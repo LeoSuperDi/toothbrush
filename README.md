@@ -40,3 +40,16 @@ Needs [Playwright](https://playwright.dev) with Chromium. The suite builds test 
 ## Code map
 
 `docs/code-map/` holds a [graphify](https://graphify.com) map of the app's code. Rebuild it with `bash tools/code-map.sh` (needs `pip install graphifyy`).
+
+## Install on a phone, with reminders
+
+The app runs from GitHub Pages at https://leosuperdi.github.io/toothbrush/ (turn on Pages in Settings → Pages → Deploy from a branch → `main` / root).
+
+1. On iPhone (iOS 16.4 or later), open that link in Safari, tap Share → **Add to Home Screen**, then open Brush Patrol from the Home Screen.
+2. Scroll to the bottom of the home screen and tap **Turn on reminders**, then **Allow**. Tap **Copy reminder code**.
+3. In the repo, go to Settings → Secrets and variables → Actions and add two repository secrets:
+   - `PUSH_SUBSCRIPTION`: the reminder code (one per line if several phones get reminders).
+   - `VAPID_PRIVATE_KEY`: the private key that matches the public key in `.github/remind/send.js`.
+4. Test it from Actions → Patrol reminders → Run workflow.
+
+`.github/workflows/remind.yml` runs every hour for free and sends at 7:00 and 20:00 in the phone's own time zone. To change the hours, add a repository variable `REMIND_HOURS`, for example `7,13,20`. GitHub pauses scheduled workflows after 60 days without a commit; re-enable it from the Actions tab if reminders stop. Progress stays on the phone; the cloud backup only works in the claude.ai version.

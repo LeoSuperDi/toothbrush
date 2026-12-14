@@ -1,0 +1,26 @@
+name: Patrol reminders
+on:
+  schedule:
+    - cron: '3 * * * *'   # every hour; send.js only sends at the reminder hours
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Send a reminder right now (for testing)'
+        type: boolean
+        default: true
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: .github/remind }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install --no-save --no-audit --no-fund web-push@3.6.7
+      - run: node .github/remind/send.js
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
+          REMIND_HOURS: ${{ vars.REMIND_HOURS }}
+          FORCE: ${{ inputs.force }}

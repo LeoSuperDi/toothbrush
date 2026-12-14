@@ -1,3 +1,14 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0c0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Brush Patrol">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>Galactic Brush Patrol</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -243,6 +254,10 @@ body.onyx .blade{background:linear-gradient(#e8ecff,#08080a 30%,#000 50%,#08080a
 .overlay .crawl-wrap{width:100%;max-width:420px;height:60vh}
 @media (prefers-reduced-motion:reduce){.globe .mer,.cursor{animation:none}}
 @media (prefers-reduced-motion:reduce){.crawl{animation:none;transform:none}}
+.remind{display:flex;flex-direction:column;gap:10px;padding:14px}
+.remind[hidden]{display:none}
+.remind .note{margin:0}
+#remindCode{width:100%;box-sizing:border-box;background:var(--space);color:var(--dim);border:1px solid var(--rule);border-radius:6px;padding:8px;font:12px/1.4 'IBM Plex Mono',monospace;resize:none}
 /* small phones (this block stays last so it wins over the rules above) */
 @media (max-width:359px){.hero-r{padding:12px 8px}#cdLabel{letter-spacing:.02em;font-size:11px}.hero-r .label{letter-spacing:.06em}.countdown{gap:2px}.countdown b{font-size:1.4rem}.countdown i{font-size:1.2rem}.tile{padding-inline:4px}.t-label{font-size:1rem}.t-sub{font-size:12px}.arch-grid{gap:6px}.relic{padding-inline:3px}.relic small{letter-spacing:0}.relic .art{width:76px;height:76px}}
 </style>
@@ -291,6 +306,13 @@ body.onyx .blade{background:linear-gradient(#e8ecff,#08080a 30%,#000 50%,#08080a
   </div>
   <p class="note" id="patrolNote" style="margin:0"></p>
   <div class="sync" id="syncNote" data-state="local">Progress saved on this phone</div>
+  <div class="panel remind" id="remind" hidden>
+    <span class="label">Patrol reminders</span>
+    <p class="note" id="remindMsg"></p>
+    <button class="ghost" id="remindBtn" type="button" hidden>Turn on reminders</button>
+    <textarea id="remindCode" readonly rows="3" hidden aria-label="Reminder code"></textarea>
+    <button class="ghost" id="remindCopy" type="button" hidden>Copy reminder code</button>
+  </div>
 </section>
 
 <!-- WHEEL -->
@@ -3321,6 +3343,50 @@ function boom(){
     for(const p of ps){ p.x+=p.vx; p.y+=p.vy; p.vy+=.09; p.vx*=.985; p.l-=.008; if(p.l>0){alive=true; x.globalAlpha=p.l; x.fillStyle=p.c; x.fillRect(p.x,p.y,3,3);} }
     x.globalAlpha=1; if(alive) requestAnimationFrame(f); else x.clearRect(0,0,W,H); })();
 }
+
+/* ---------- Installed app: offline cache + patrol reminders (GitHub Pages only) ---------- */
+(function(){
+  const VAPID_PUBLIC = 'BLYe6gLjnWltg1sL3nYgKDsGZekaTkfSqc4NkLHqkZ2STtuL3wTxRuw_jIoeDY8KjyVhAW_uLyl2JfqF7kBvRkQ';
+  const $ = id => document.getElementById(id);
+  const box=$('remind'), msg=$('remindMsg'), btn=$('remindBtn'), code=$('remindCode'), copy=$('remindCopy');
+  let top=true; try{ top = window.self===window.top; }catch(e){ top=false; }
+  if(!top || !('serviceWorker' in navigator) || !window.isSecureContext) return;
+  const reg = navigator.serviceWorker.register('sw.js').catch(()=>null);
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  const installed = navigator.standalone===true || matchMedia('(display-mode: standalone)').matches;
+  box.hidden=false;
+  function show(text, b, c){ msg.textContent=text; btn.hidden=!b; code.hidden=copy.hidden=!c; }
+  function b64(s){ s=(s+'===='.slice(s.length%4)).replace(/-/g,'+').replace(/_/g,'/'); return Uint8Array.from(atob(s),ch=>ch.charCodeAt(0)); }
+  function showCode(sub){
+    code.value = JSON.stringify({sub, tz: Intl.DateTimeFormat().resolvedOptions().timeZone});
+    show('Reminders are on for this phone. If you have not yet, copy this code and paste it into the PUSH_SUBSCRIPTION secret on GitHub.', false, true);
+  }
+  if(!('PushManager' in window) || !('Notification' in window)){
+    if(ios && !installed) show('To get reminders, tap Share, then Add to Home Screen. Open Brush Patrol from your Home Screen and turn them on there.', false, false);
+    else show('This browser can\'t show reminders.', false, false);
+    return;
+  }
+  if(Notification.permission==='denied'){ show('Notifications are blocked. Turn them on in Settings, Notifications, Brush Patrol.', false, false); return; }
+  show('Get a reminder on your phone when a patrol window opens.', true, false);
+  reg.then(r=> r && r.pushManager.getSubscription()).then(sub=>{ if(sub) showCode(sub); }).catch(()=>{});
+  btn.addEventListener('click', async ()=>{
+    btn.disabled=true;
+    try{
+      const perm = await Notification.requestPermission();
+      if(perm!=='granted'){ show('Reminders stay off. You can turn them on later in Settings.', false, false); return; }
+      const r = await navigator.serviceWorker.ready;
+      const sub = await r.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64(VAPID_PUBLIC)});
+      showCode(sub);
+    }catch(e){ show('Could not turn on reminders: '+(e && e.message || e), true, false); }
+    finally{ btn.disabled=false; }
+  });
+  copy.addEventListener('click', async ()=>{
+    try{ await navigator.clipboard.writeText(code.value); copy.textContent='Copied'; }
+    catch(e){ code.select(); document.execCommand('copy'); copy.textContent='Copied'; }
+    setTimeout(()=>copy.textContent='Copy reminder code', 2000);
+  });
+
+})();
 
 renderHangar();
 tickClock();
