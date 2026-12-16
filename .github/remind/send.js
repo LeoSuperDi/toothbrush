@@ -6,8 +6,13 @@ const PUBLIC_KEY = 'BLYe6gLjnWltg1sL3nYgKDsGZekaTkfSqc4NkLHqkZ2STtuL3wTxRuw_jIoe
 const hours = (process.env.REMIND_HOURS || '7,20').split(',').map(Number);
 const codes = (process.env.PUSH_SUBSCRIPTION || '').split('\n').map(s => s.trim()).filter(Boolean);
 const force = process.env.FORCE === 'true';
-if (!process.env.VAPID_PRIVATE_KEY) { console.log('VAPID_PRIVATE_KEY secret is not set'); process.exit(1); }
-if (!codes.length) { console.log('PUSH_SUBSCRIPTION secret is not set'); process.exit(1); }
+// Not set up yet (see README, "Install on a phone, with reminders"): skip quietly instead of
+// failing every hour. A manual "Run workflow" test still fails, so setup mistakes show.
+const missing = ['VAPID_PRIVATE_KEY', 'PUSH_SUBSCRIPTION'].filter(k => !(process.env[k] || '').trim());
+if (missing.length) {
+  console.log('::warning::Reminders are not set up yet: add the ' + missing.join(' and ') + ' secret(s). Skipping.');
+  process.exit(force ? 1 : 0);
+}
 webpush.setVapidDetails('https://leosuperdi.github.io/toothbrush/', PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
 
 const LINES = {
